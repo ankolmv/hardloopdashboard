@@ -9,22 +9,23 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <style>
 :root{
-  /* Donker en data: lime + cyaan als accent, geen oranje (geel = waarschuwing). Licht = dezelfde stijl op lichtgrijs. */
+  /* Donker en data: cyaan als accent, geen oranje (geel = waarschuwing). Licht = dezelfde stijl op lichtgrijs. */
   --bg:#EEF2F6;--bg2:#E6EBF1;--card:#FFFFFF;--text:#0B0F14;--muted:#5B6B7D;--faint:#8A98A8;--line:#D9E0E8;--chip:#EDF1F5;
-  --accent:#5E8C00;--accent-fill:#C6F432;--on-accent:#0B0F14;
-  --blue:#2563EB;--purple:#7C3AED;--green:#16A34A;--orange:#CA8A04;--red:#E11D48;--teal:#0891B2;--pink:#DB2777;
+  --accent:#0E7490;--accent-fill:#0891B2;--on-accent:#FFFFFF;
+  --c1:#0891B2;--c2:#4F46E5;--c3:#9333EA;--c4:#DB2777;--c5:#0D9488;--c6:#0284C7;
+  --blue:#2563EB;--purple:#7C3AED;--green:#16A34A;--orange:#CA8A04;--red:#E11D48;--teal:#0D9488;--pink:#DB2777;
   --shadow:none;--radius:12px;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 :root[data-theme="dark"]{
   --bg:#0B0F14;--bg2:#0F151C;--card:#121821;--text:#E8EEF4;--muted:#8394A8;--faint:#5A6B7E;--line:#1F2A36;--chip:#18212C;
-    --accent:#C6F432;--accent-fill:#C6F432;--on-accent:#0B0F14;
-    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#38D9F5;--pink:#F472B6;
+    --accent:#38D9F5;--accent-fill:#38D9F5;--on-accent:#0B0F14;--c1:#38D9F5;--c2:#818CF8;--c3:#C084FC;--c4:#F472B6;--c5:#5EEAD4;--c6:#7DD3FC;
+    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#5EEAD4;--pink:#F472B6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0B0F14;--bg2:#0F151C;--card:#121821;--text:#E8EEF4;--muted:#8394A8;--faint:#5A6B7E;--line:#1F2A36;--chip:#18212C;
-    --accent:#C6F432;--accent-fill:#C6F432;--on-accent:#0B0F14;
-    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#38D9F5;--pink:#F472B6;
+    --accent:#38D9F5;--accent-fill:#38D9F5;--on-accent:#0B0F14;--c1:#38D9F5;--c2:#818CF8;--c3:#C084FC;--c4:#F472B6;--c5:#5EEAD4;--c6:#7DD3FC;
+    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#5EEAD4;--pink:#F472B6;
   }
 }
 *{box-sizing:border-box}
@@ -921,7 +922,7 @@ function renderCoach(){
   const C = D.overview.coach;
   if (!C){ $("#coachCard").innerHTML = `<h3>Garmin Run Coach</h3><div class="empty">${D.garmin_linked?"Geen actief Run Coach-plan gevonden in Garmin Connect.":"Koppel Garmin om je Run Coach-trainingen te zien."}</div>`; return; }
   const T = C.today, up = C.upcoming.filter(u => u.date > D.today);
-  const PCOL = {BASE:"--blue", BUILD:"--green", PEAK:"--orange", TAPER:"--purple", TARGET_EVENT_DAY:"--accent"};
+  const PCOL = {BASE:"--c1", BUILD:"--c5", PEAK:"--c2", TAPER:"--c3", TARGET_EVENT_DAY:"--c4"};
   const total = C.phases.reduce((a,p)=>a + (new Date(p.end) - new Date(p.start))/864e5 + 1, 0) || 1;
   $("#coachCard").innerHTML = `<div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">Garmin Run Coach · week ${C.week} van ${C.weeks} · ${esc(C.phase||"")}${C.phase_end?` tot ${dayLabel(C.phase_end).split(" · ")[0]}`:""}</div>
     <div class="sug-title" style="margin-top:4px">Vandaag: ${T ? coachSummary(T) : "niets gepland"}</div>
@@ -1005,16 +1006,16 @@ function renderOverview(){
   renderCoach(); renderRecoveryMini(); renderLastSession();
   const lvl = {HIGH:"hoog", MODERATE:"gemiddeld", LOW:"laag", POOR:"slecht", PRIME:"top"};
   $("#tiles").innerHTML = [
-    tile("Garmin VO2max", fmt(K.vo2.value,0), sinceDelta(K.vo2.value, K.vo2.ref, 0), "--purple", K.vo2.spark),
-    tile("VDOT", fmt(K.vdot.value,1), sinceDelta(K.vdot.value, K.vdot.ref, 1) || "wedstrijdniveau", "--accent", K.vdot.spark),
+    tile("Garmin VO2max", fmt(K.vo2.value,0), sinceDelta(K.vo2.value, K.vo2.ref, 0), "--c1", K.vo2.spark),
+    tile("VDOT", fmt(K.vdot.value,1), sinceDelta(K.vdot.value, K.vdot.ref, 1) || "wedstrijdniveau", "--c2", K.vdot.spark),
     tile(`Tempo bij ${K.hr.ref_hr} bpm`, K.hr.value!=null?mmss(K.hr.value)+"<small>/km</small>":"–",
       K.hr.n>=2 && K.hr.ref!=null ? (Math.abs(K.hr.value-K.hr.ref)<1 ? `gelijk sinds ${dayLabel(START).split(" · ")[0]}`
         : `<span class="delta ${K.hr.value<K.hr.ref?"up":"down"}">${Math.round(Math.abs(K.hr.value-K.hr.ref))} s/km ${K.hr.value<K.hr.ref?"sneller":"langzamer"}</span> sinds ${dayLabel(START).split(" · ")[0]}`)
-        : `${K.hr.n} rustige run${K.hr.n===1?"":"s"} sinds start`, "--teal", K.hr.spark),
-    tile("Km per week", fmt(K.km.value,1), `gemiddeld over ${K.km.n} ${K.km.n===1?"week":"weken"}`, "--blue", K.km.spark),
-    tile("Fitheid (CTL)", fmt(K.ctl.value,1), sinceDelta(K.ctl.value, K.ctl.ref, 1), "--teal", K.ctl.spark),
-    tile("Training Readiness", K.rd.value!=null?fmt(K.rd.value,0)+"<small>/100</small>":"–", K.rd.level ? esc(lvl[K.rd.level]||K.rd.level.toLowerCase()) : (D.garmin_linked?"":"koppel Garmin"), "--green", K.rd.spark),
-    tile("HRV", K.hrv.value!=null?fmt(K.hrv.value,0)+"<small>ms</small>":"–", "afgelopen nacht", "--pink", K.hrv.spark),
+        : `${K.hr.n} rustige run${K.hr.n===1?"":"s"} sinds start`, "--c3", K.hr.spark),
+    tile("Km per week", fmt(K.km.value,1), `gemiddeld over ${K.km.n} ${K.km.n===1?"week":"weken"}`, "--c4", K.km.spark),
+    tile("Fitheid (CTL)", fmt(K.ctl.value,1), sinceDelta(K.ctl.value, K.ctl.ref, 1), "--c5", K.ctl.spark),
+    tile("Training Readiness", K.rd.value!=null?fmt(K.rd.value,0)+"<small>/100</small>":"–", K.rd.level ? esc(lvl[K.rd.level]||K.rd.level.toLowerCase()) : (D.garmin_linked?"":"koppel Garmin"), "--c6", K.rd.spark),
+    tile("HRV", K.hrv.value!=null?fmt(K.hrv.value,0)+"<small>ms</small>":"–", "afgelopen nacht", "--c2", K.hrv.spark),
   ].join("");
 
   const cats = ["alle", ...new Set(O.insights.map(i=>i.cat))];
@@ -1029,7 +1030,7 @@ function renderOverview(){
     $("#insMore").onclick = () => { insAll = !insAll; renderOverview(); }; }
 }
 // --------------------------------------------------------------------- Garmin-trainingsbalans
-const BAL_COL = {low:"--blue", high:"--orange", ana:"--purple"};
+const BAL_COL = {low:"--c1", high:"--c2", ana:"--c3"};
 const BAL_WHAT = {low:"Rustig in Z1–Z2: basis, herstel, lange duurloop", high:"Tempo, drempel en VO2max-intervallen (Z3–Z5)", ana:"Korte, (bijna) maximale stukken: sprints, 30 s–2 min hard"};
 function renderBalance(el){
   const B = D.training.load_balance, box = $(el);
@@ -1082,7 +1083,7 @@ function renderHrPace(){
   const tr = pts.map(p=>p.trend).filter(v=>v!=null), d = tr.length>1 ? tr.at(-1) - tr[0] : null;
   $("#hrPaceBadge").className = `badge ${d==null||Math.abs(d)<3?"":d<0?"green":"orange"}`;
   $("#hrPaceBadge").textContent = d==null ? `${pts.length} run${pts.length===1?"":"s"}` : Math.abs(d)<3 ? `stabiel · ${T(tr.at(-1))}/km` : `${d<0?"":"+"}${d} s/km sinds ${dayLabel(pts[0].date).split(" · ")[0]}`;
-  const col = css("--teal");
+  const col = css("--accent");
   mk("cHrPace", {type:"line", data:{labels:pts.map(p=>dayLabel(p.date)), datasets:[
     {label:`Per run (omgerekend naar ${H.ref} bpm)`, data:pts.map(p=>p.at_ref), showLine:false, pointRadius:5, pointHoverRadius:7, borderColor:col, borderWidth:2,
       pointBackgroundColor:pts.map(p=>p.tired?css("--card"):col)},
@@ -1100,17 +1101,17 @@ function renderPerformance(){
   const vo2 = P.vo2max_weeks.filter((v,i)=>keep[i]);
   mk("cVdot", {type:"line", data:{labels:rows.map(r=>r.label), datasets:[
     {label:"Trend", data:rows.map(r=>fit[r.week]??null), spanGaps:true, borderColor:css("--faint"), borderDash:[2,3], borderWidth:1.5, pointRadius:0},
-    {label:"VDOT", data:rows.map(r=>r.vdot??null), borderColor:css("--blue"), backgroundColor:css("--blue"), borderWidth:2.5, tension:.3, spanGaps:true,
+    {label:"VDOT", data:rows.map(r=>r.vdot??null), borderColor:css("--c1"), backgroundColor:css("--c1"), borderWidth:2.5, tension:.3, spanGaps:true,
       pointStyle:rows.map(r=>r.src==="race"?"rectRot":"circle"), pointRadius:rows.map(r=>r.src==="race"?6:4), pointHoverRadius:7,
-      pointBackgroundColor:rows.map(r=>r.prov?css("--card"):css("--blue"))},
-    {label:"Garmin VO2max", data:vo2, borderColor:css("--purple"), borderWidth:2, pointRadius:0, spanGaps:true, stepped:true, yAxisID:"y1"},
+      pointBackgroundColor:rows.map(r=>r.prov?css("--card"):css("--c1"))},
+    {label:"Garmin VO2max", data:vo2, borderColor:css("--c3"), borderWidth:2, pointRadius:0, spanGaps:true, stepped:true, yAxisID:"y1"},
   ]}, options:opts({tooltipTitle:weekTip(rows), y:{title:{display:true,text:"VDOT"}}, y1:{title:{display:true,text:"VO2max"}, suggestedMin:40, suggestedMax:60}})});
   const v = P.vdot;
   const anc = v && v.anchored && v.best_recent ? `"Nu" = je beste recente inspanning: VDOT ${fmt(v.best_recent.vdot,1)} in ${esc(v.best_recent.name)} (wk ${isoWeek(v.best_recent.date)}), de trendlijn alleen zou ${fmt(v.fit_now,1)} geven. ` : "";
-  $("#predCap").innerHTML = v ? anc + `Trend ${v.slope_month>=0?"+":""}${fmt(v.slope_month,2)} VDOT/maand${v.raw_slope_month>v.slope_month?` (gemeten +${fmt(v.raw_slope_month,2)}, begrensd op ~1/maand)`:""}. Kleine tijden = bandbreedte. Halve/hele marathon incl. duurcorrectie bij weinig omvang.` : "";
+  $("#predCap").innerHTML = v ? anc + `Kleine tijden = bandbreedte. Halve/hele marathon incl. duurcorrectie bij weinig omvang.` : "";
   const cell = x => `<b>${x.time}</b><span class="r">${x.lo}–${x.hi}</span>`;
-  $("#predTable").innerHTML = `<thead><tr><th>Afstand</th><th>Nu</th><th>+4 wk</th><th>+8 wk</th><th>+12 wk</th><th>Garmin</th></tr></thead><tbody>` +
-    (P.predictions||[]).map(x=>`<tr><td><b>${x.label}</b>${x.penalty?`<span class="r">+${x.penalty}% duurcorrectie</span>`:""}</td><td>${cell(x.h0)}</td><td>${cell(x.h4)}</td><td>${cell(x.h8)}</td><td>${cell(x.h12)}</td><td>${x.garmin?`<b>${x.garmin}</b><span class="r">racevoorspeller</span>`:'<span class="muted">–</span>'}</td></tr>`).join("") + "</tbody>";
+  $("#predTable").innerHTML = `<thead><tr><th>Afstand</th><th>Nu (model)</th><th>Garmin</th></tr></thead><tbody>` +
+    (P.predictions||[]).map(x=>`<tr><td><b>${x.label}</b>${x.penalty?`<span class="r">+${x.penalty}% duurcorrectie</span>`:""}</td><td>${cell(x.h0)}</td><td>${x.garmin?`<b>${x.garmin}</b><span class="r">racevoorspeller</span>`:'<span class="muted">–</span>'}</td></tr>`).join("") + "</tbody>";
   const best = {};
   for (const r of sinceStart(D.activities)) for (const e of r.efforts||[])
     if (!best[e.dist] || e.secs < best[e.dist].secs) best[e.dist] = {...e, date:r.date, name:r.name, id:r.id};
@@ -1126,7 +1127,7 @@ function renderPerformance(){
   $("#garminPhys").innerHTML = (items.length ? `<div class="kv">${items.map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}</div>` : `<div class="empty">Nog geen data van Garmin.</div>`)
     + (G.endurance==null && G.hill==null ? `<p class="cap" style="margin:12px 0 0">Endurance Score en Hill Score worden niet berekend door je horloge (alleen o.a. Forerunner 965 en Fenix).</p>` : "")
     + (G.endurance_hist?.length>1?'<div class="chart sm" style="margin-top:14px;height:160px"><canvas id="cEnd"></canvas></div>':"");
-  if (G.endurance_hist?.length>1) mk("cEnd", {type:"line", data:{labels:G.endurance_hist.map(e=>`wk ${isoWeek(e.week)}`), datasets:[{label:"Endurance Score", data:G.endurance_hist.map(e=>e.score), borderColor:css("--teal"), backgroundColor:alpha(css("--teal"),.12), fill:true, tension:.35, pointRadius:0}]}, options:opts({legend:false})});
+  if (G.endurance_hist?.length>1) mk("cEnd", {type:"line", data:{labels:G.endurance_hist.map(e=>`wk ${isoWeek(e.week)}`), datasets:[{label:"Endurance Score", data:G.endurance_hist.map(e=>e.score), borderColor:css("--accent"), backgroundColor:alpha(css("--accent"),.12), fill:true, tension:.35, pointRadius:0}]}, options:opts({legend:false})});
 }
 
 // --------------------------------------------------------------------- training
@@ -1134,20 +1135,20 @@ function renderTraining(){
   renderBalance("#trBalance");
   const T = D.training, W = weeksSince(T.weeks), st = T.status, last = W[W.length-1]||{};
   $("#trTiles").innerHTML = [
-    tile("Trainingsstatus", st.training_status ? esc(prettify(st.training_status)) : "–", D.garmin_linked?(st.load_focus?esc(prettify(st.load_focus)):""):"koppel Garmin", "--accent"),
-    tile("Acuut / chronisch", st.acwr ? fmt(st.acwr,2) : "–", "Garmin, 0,8–1,5 is gezond", "--orange"),
-    tile("Km deze week", fmt(last.km,1), `${last.runs||0} runs`, "--blue", W.map(w=>w.km)),
-    tile(`Rustig (${D.zones.easy_label})`, last.z_low!=null?last.z_low+"%":"–", "van je looptijd deze week", "--green", W.map(w=>w.z_low)),
+    tile("Trainingsstatus", st.training_status ? esc(prettify(st.training_status)) : "–", D.garmin_linked?(st.load_focus?esc(prettify(st.load_focus)):""):"koppel Garmin", "--c1"),
+    tile("Acuut / chronisch", st.acwr ? fmt(st.acwr,2) : "–", "Garmin, 0,8–1,5 is gezond", "--c2"),
+    tile("Km deze week", fmt(last.km,1), `${last.runs||0} runs`, "--c3", W.map(w=>w.km)),
+    tile(`Rustig (${D.zones.easy_label})`, last.z_low!=null?last.z_low+"%":"–", "van je looptijd deze week", "--c4", W.map(w=>w.z_low)),
   ].join("");
   mk("cVol", {data:{labels:W.map(w=>w.label), datasets:[
-    {type:"bar", label:"Km", data:W.map(w=>w.km), backgroundColor:alpha(css("--accent"),.85), borderRadius:6, maxBarThickness:34, order:2},
-    {type:"line", label:"Langste run", data:W.map(w=>w.longest||null), borderColor:css("--blue"), pointRadius:3, tension:.3, order:1},
+    {type:"bar", label:"Km", data:W.map(w=>w.km), backgroundColor:alpha(css("--c1"),.85), borderRadius:6, maxBarThickness:34, order:2},
+    {type:"line", label:"Langste run", data:W.map(w=>w.longest||null), borderColor:css("--c3"), backgroundColor:css("--c3"), pointRadius:3, tension:.3, order:1},
   ]}, options:opts({tooltipTitle:weekTip(W), y:{title:{display:true,text:"km"}}})});
   const L = sinceStart(T.load), ld = L.map(x=>x.date);
   mk("cLoad", {data:{labels:ld, datasets:[
-    {type:"bar", label:"Vorm (TSB)", data:L.map(x=>x.tsb), backgroundColor:L.map(x=>x.tsb<0?alpha(css("--orange"),.45):alpha(css("--green"),.45)), borderRadius:2},
-    {type:"line", label:"Fitheid (CTL)", data:L.map(x=>x.ctl), borderColor:css("--blue"), borderWidth:2.5, pointRadius:0, tension:.35},
-    {type:"line", label:"Vermoeidheid (ATL)", data:L.map(x=>x.atl), borderColor:css("--purple"), borderWidth:1.5, pointRadius:0, tension:.35},
+    {type:"bar", label:"Vorm (TSB)", data:L.map(x=>x.tsb), backgroundColor:L.map(x=>x.tsb<0?alpha(css("--c4"),.45):alpha(css("--c5"),.45)), borderRadius:2},
+    {type:"line", label:"Fitheid (CTL)", data:L.map(x=>x.ctl), borderColor:css("--c1"), borderWidth:2.5, pointRadius:0, tension:.35},
+    {type:"line", label:"Vermoeidheid (ATL)", data:L.map(x=>x.atl), borderColor:css("--c3"), borderWidth:1.5, pointRadius:0, tension:.35},
   ]}, options:opts({fast:true, tooltipTitle:dayTip(ld), x:dayTicks(ld)})});
   const zk = zoneMode==="hr" ? "z7" : "pz7", ZW = W.filter(w=>w[zk]), nz = ZW.length ? ZW[0][zk].length : 7;
   const nEasy = zoneMode==="hr" && nz===5 ? 3 : 2;
@@ -1167,7 +1168,7 @@ function renderTraining(){
       options:opts({legend:false, x:{min:0, max:5, title:{display:true,text:"Aeroob TE"}, grid:{color:css("--line")}}, y:{min:0, max:5, title:{display:true,text:"Anaeroob TE"}},
         extra:{interaction:{mode:"nearest", intersect:true}, plugins:{legend:{display:false}, tooltip:{callbacks:{title:safeTitle(i=>dayLabel(i[0].raw.d)), label:i=>`${i.raw.n}: ${i.raw.x} / ${i.raw.y} ${i.raw.l?"· "+prettify(i.raw.l):""}`}}}}})});
   } else { charts.cTe?.destroy(); delete charts.cTe; $("#teWrap").innerHTML = D.garmin_linked ? `<div class="empty">Nog geen Training Effect in deze periode.</div>` : needGarmin("Training Effect"); }
-  mk("cRpe", {type:"scatter", data:{datasets:[{label:"Runs", data:rpeRuns.map(r=>({x:r.load, y:r.rpe, n:r.name, d:r.date})), backgroundColor:alpha(css("--blue"),.65), pointRadius:6}]},
+  mk("cRpe", {type:"scatter", data:{datasets:[{label:"Runs", data:rpeRuns.map(r=>({x:r.load, y:r.rpe, n:r.name, d:r.date})), backgroundColor:alpha(css("--accent"),.65), pointRadius:6}]},
     options:opts({legend:false, x:{title:{display:true,text:"Belasting"}, grid:{color:css("--line")}}, y:{min:0, max:10, title:{display:true,text:"RPE"}},
       extra:{interaction:{mode:"nearest", intersect:true}, plugins:{legend:{display:false}, tooltip:{callbacks:{title:safeTitle(i=>dayLabel(i[0].raw.d)), label:i=>`${i.raw.n}: RPE ${i.raw.y}, belasting ${i.raw.x}`}}}}})});
   renderScenario();
@@ -1177,7 +1178,7 @@ function renderScenario(){
   if (!$("#km").dataset.init){ $("#km").value = S.km_per_week; $("#km").dataset.init = 1; }
   $("#kmVal").textContent = `${$("#km").value} km/week`;
   $("#scBasis").textContent = `CTL ${fmt(S.ctl_now,1)} → ${fmt(S.ctl[S.ctl.length-1],1)}`;
-  mk("cScen", {type:"line", data:{labels:S.ctl_weeks.map(c=>c.label), datasets:[{label:"Fitheid (CTL)", data:S.ctl_weeks.map(c=>c.ctl), borderColor:css("--teal"), backgroundColor:alpha(css("--teal"),.14), fill:true, tension:.35, pointRadius:0}]}, options:opts({legend:false})});
+  mk("cScen", {type:"line", data:{labels:S.ctl_weeks.map(c=>c.label), datasets:[{label:"Fitheid (CTL)", data:S.ctl_weeks.map(c=>c.ctl), borderColor:css("--c2"), backgroundColor:alpha(css("--c2"),.14), fill:true, tension:.35, pointRadius:0}]}, options:opts({legend:false})});
   $("#scTimes").innerHTML = Object.entries(S.times||{}).map(([k,t])=>`<div><div class="muted" style="font-size:12px">${D.labels[k]}</div><div class="v tnum">${t}</div></div>`).join("");
   $("#scNote").textContent = S.basis==="model" ? "Over 12 weken, via jouw persoonlijke verband tussen fitheid en prestatie."
     : `Over 12 weken, op basis van je trend. De omvang (en een lange duurloop van ±${S.long_est} km) telt mee in de duurcorrectie voor langere afstanden. Het effect van meer km op je VDOT zelf is nog niet uit je data te meten (nu ${S.n_pairs} weken, te weinig variatie in belasting).`;
@@ -1191,46 +1192,46 @@ function renderRecovery(){
     tile("Training Readiness", t.readiness!=null?fmt(t.readiness,0)+"<small>/100</small>":"–",
       [t.readiness_level?esc(prettify(t.readiness_level)):(D.garmin_linked?"":"koppel Garmin"),
        t.readiness_time?`<span title="Laatste waarde die Garmin Connect heeft opgeslagen. Je horloge rekent live; Garmin slaat readiness op bij wakker worden en na trainingen.">laatst opgeslagen ${t.readiness_time}</span>`:""].filter(Boolean).join(" · "),
-      "--green", d.map(x=>x.readiness)),
-    tile("HRV", t.hrv!=null?fmt(t.hrv,0)+"<small>ms</small>":"–", t.hrv_status?esc(prettify(t.hrv_status)):vs(t.hrv, a.hrv, " ms"), "--pink", d.map(x=>x.hrv)),
-    tile("Rusthartslag", t.rhr!=null?fmt(t.rhr,0)+"<small>bpm</small>":"–", vs(t.rhr, a.rhr, "", true), "--red", d.map(x=>x.rhr)),
-    tile("Slaap", t.sleep_h!=null?hms(t.sleep_h*3600).slice(0,-3)+"<small>u</small>":"–", t.sleep_score!=null?`score ${fmt(t.sleep_score,0)}`:"", "--purple", d.map(x=>x.sleep_h)),
+      "--c1", d.map(x=>x.readiness)),
+    tile("HRV", t.hrv!=null?fmt(t.hrv,0)+"<small>ms</small>":"–", t.hrv_status?esc(prettify(t.hrv_status)):vs(t.hrv, a.hrv, " ms"), "--c2", d.map(x=>x.hrv)),
+    tile("Rusthartslag", t.rhr!=null?fmt(t.rhr,0)+"<small>bpm</small>":"–", vs(t.rhr, a.rhr, "", true), "--c3", d.map(x=>x.rhr)),
+    tile("Slaap", t.sleep_h!=null?hms(t.sleep_h*3600).slice(0,-3)+"<small>u</small>":"–", t.sleep_score!=null?`score ${fmt(t.sleep_score,0)}`:"", "--c4", d.map(x=>x.sleep_h)),
     tile("Body Battery", (t.bb_now ?? t.bb_high)!=null?fmt(t.bb_now ?? t.bb_high,0):"–",
       t.bb_now!=null ? [t.bb_now_time?`om ${t.bb_now_time}`:"nu", t.bb_high!=null?`hoogste ${t.bb_high}`:""].filter(Boolean).join(" · ")
-        : (t.bb_wake!=null?`bij wakker worden ${t.bb_wake}`:(D.garmin_linked?"":"koppel Garmin")), "--blue", d.map(x=>x.bb_high)),
-    tile("Stress", t.stress_avg!=null?fmt(t.stress_avg,0):"–", t.stress_avg!=null?"gemiddeld (0–100)":(D.garmin_linked?"":"koppel Garmin"), "--orange", d.map(x=>x.stress_avg)),
+        : (t.bb_wake!=null?`bij wakker worden ${t.bb_wake}`:(D.garmin_linked?"":"koppel Garmin")), "--c5", d.map(x=>x.bb_high)),
+    tile("Stress", t.stress_avg!=null?fmt(t.stress_avg,0):"–", t.stress_avg!=null?"gemiddeld (0–100)":(D.garmin_linked?"":"koppel Garmin"), "--c6", d.map(x=>x.stress_avg)),
   ].join("");
   const lastBase = [...d].reverse().find(x => x.hrv_base_lo != null && x.hrv_base_hi != null);
   mk("cHrv", {type:"line", data:{labels:dd, datasets:[
-    {label:"HRV (ms)", data:d.map(x=>x.hrv), borderColor:css("--pink"), backgroundColor:css("--pink"), borderWidth:2, pointRadius:2, tension:.3, spanGaps:true},
+    {label:"HRV (ms)", data:d.map(x=>x.hrv), borderColor:css("--accent"), backgroundColor:css("--accent"), borderWidth:2, pointRadius:2, tension:.3, spanGaps:true},
   ]}, options:opts({fast:true, tooltipTitle:dayTip(dd), x:dayTicks(dd), legend:false,
     bands: lastBase ? {axis:"y", list:[[lastBase.hrv_base_lo, lastBase.hrv_base_hi, alpha(css("--green"),.13)]]} : null})});
   $("#cHrv").closest(".card").querySelector(".cap").textContent = lastBase
     ? `Nachtelijke HRV; groen = je normale bandbreedte volgens Garmin (${lastBase.hrv_base_lo}–${lastBase.hrv_base_hi} ms)` : "Nachtelijke HRV";
   const hasStages = d.some(x=>x.sleep_deep_h!=null);
   mk("cSleep", {data:{labels:dd, datasets: hasStages ? [
-    {type:"bar", label:"Diep", data:d.map(x=>x.sleep_deep_h), backgroundColor:alpha(css("--purple"),.95), stack:"s"},
-    {type:"bar", label:"REM", data:d.map(x=>x.sleep_rem_h), backgroundColor:alpha(css("--blue"),.8), stack:"s"},
-    {type:"bar", label:"Licht", data:d.map(x=>x.sleep_light_h), backgroundColor:alpha(css("--blue"),.35), stack:"s"},
-    {type:"line", label:"Score", data:d.map(x=>x.sleep_score), borderColor:css("--accent"), pointRadius:0, tension:.3, yAxisID:"y1", spanGaps:true},
+    {type:"bar", label:"Diep", data:d.map(x=>x.sleep_deep_h), backgroundColor:alpha(css("--c2"),.95), stack:"s"},
+    {type:"bar", label:"REM", data:d.map(x=>x.sleep_rem_h), backgroundColor:alpha(css("--c1"),.85), stack:"s"},
+    {type:"bar", label:"Licht", data:d.map(x=>x.sleep_light_h), backgroundColor:alpha(css("--c1"),.3), stack:"s"},
+    {type:"line", label:"Score", data:d.map(x=>x.sleep_score), borderColor:css("--c4"), pointRadius:0, tension:.3, yAxisID:"y1", spanGaps:true},
   ] : [
-    {type:"bar", label:"Slaap (u)", data:d.map(x=>x.sleep_h), backgroundColor:alpha(css("--purple"),.75), borderRadius:3},
-    {type:"line", label:"Score", data:d.map(x=>x.sleep_score), borderColor:css("--accent"), pointRadius:0, tension:.3, yAxisID:"y1", spanGaps:true},
+    {type:"bar", label:"Slaap (u)", data:d.map(x=>x.sleep_h), backgroundColor:alpha(css("--c1"),.75), borderRadius:3},
+    {type:"line", label:"Score", data:d.map(x=>x.sleep_score), borderColor:css("--c4"), pointRadius:0, tension:.3, yAxisID:"y1", spanGaps:true},
   ]}, options:opts({fast:true, tooltipTitle:dayTip(dd), x:{...dayTicks(dd), stacked:true}, y:{stacked:true, title:{display:true,text:"uur"}}, y1:{min:0, max:100}})});
   if (d.some(x=>x.bb_high!=null || x.stress_avg!=null)){
     if (!$("#cBb")) $("#bbWrap").innerHTML = '<canvas id="cBb"></canvas>';
     mk("cBb", {data:{labels:dd, datasets:[
-      {type:"line", label:"BB hoog", data:d.map(x=>x.bb_high), borderColor:css("--blue"), backgroundColor:alpha(css("--blue"),.15), fill:"+1", pointRadius:0, tension:.3, spanGaps:true},
-      {type:"line", label:"BB laag", data:d.map(x=>x.bb_low), borderColor:alpha(css("--blue"),.5), pointRadius:0, tension:.3, spanGaps:true},
-      {type:"bar", label:"Stress", data:d.map(x=>x.stress_avg), backgroundColor:alpha(css("--orange"),.55), borderRadius:2, yAxisID:"y1"},
+      {type:"line", label:"BB hoog", data:d.map(x=>x.bb_high), borderColor:css("--c1"), backgroundColor:alpha(css("--c1"),.15), fill:"+1", pointRadius:0, tension:.3, spanGaps:true},
+      {type:"line", label:"BB laag", data:d.map(x=>x.bb_low), borderColor:alpha(css("--c1"),.5), pointRadius:0, tension:.3, spanGaps:true},
+      {type:"bar", label:"Stress", data:d.map(x=>x.stress_avg), backgroundColor:alpha(css("--c3"),.5), borderRadius:2, yAxisID:"y1"},
     ]}, options:opts({fast:true, tooltipTitle:dayTip(dd), x:dayTicks(dd), y:{min:0, max:100}, y1:{min:0, max:100}})});
   } else { charts.cBb?.destroy(); delete charts.cBb; $("#bbWrap").innerHTML = needGarmin("Body Battery en stress"); }
   mk("cRhr", {data:{labels:dd, datasets:[
-    {type:"line", label:"Rusthartslag", data:d.map(x=>x.rhr), borderColor:css("--red"), pointRadius:0, tension:.3, spanGaps:true},
-    {type:"bar", label:"Readiness", data:d.map(x=>x.readiness), backgroundColor:alpha(css("--green"),.5), borderRadius:2, yAxisID:"y1"},
+    {type:"line", label:"Rusthartslag", data:d.map(x=>x.rhr), borderColor:css("--c4"), pointRadius:0, tension:.3, spanGaps:true},
+    {type:"bar", label:"Readiness", data:d.map(x=>x.readiness), backgroundColor:alpha(css("--c1"),.45), borderRadius:2, yAxisID:"y1"},
   ]}, options:opts({fast:true, tooltipTitle:dayTip(dd), x:dayTicks(dd), y:{title:{display:true,text:"bpm"}}, y1:{min:0, max:100}})});
   const H = R.hrr_runs;
-  mk("cHrr", {type:"line", data:{labels:H.map(h=>`wk ${isoWeek(h.date)}`), datasets:[{label:"Hartslagdaling 60 s", data:H.map(h=>h.hrr), borderColor:css("--green"), backgroundColor:alpha(css("--green"),.12), fill:true, tension:.3, pointRadius:4}]},
+  mk("cHrr", {type:"line", data:{labels:H.map(h=>`wk ${isoWeek(h.date)}`), datasets:[{label:"Hartslagdaling 60 s", data:H.map(h=>h.hrr), borderColor:css("--accent"), backgroundColor:alpha(css("--accent"),.12), fill:true, tension:.3, pointRadius:4}]},
     options:opts({legend:false, tooltipTitle:safeTitle(i=>dayLabel(H[i[0].dataIndex].date)), y:{title:{display:true,text:"slagen"}}})});
 }
 
@@ -1247,16 +1248,16 @@ function zoneTime(key){
 function renderZones(){
   const Z = D.zones, S = Z.sources, ss = Z.sources_s, H = weeksSince(Z.history);
   $("#zTiles").innerHTML = [
-    tile("Garmin lactaatdrempel", S.garmin?S.garmin+"<small>/km</small>":"–", Z.garmin_lt_hr?`bij ${Z.garmin_lt_hr} bpm · automatisch bijgewerkt`:(D.garmin_linked?"":"koppel Garmin"), "--purple", H.map(h=>h.garmin)),
-    tile("Model (VDOT)", S.model?S.model+"<small>/km</small>":"–", Z.vdot_now?`VDOT ${fmt(Z.vdot_now,1)} · elke week bijgewerkt`:"", "--accent", H.map(h=>h.model)),
+    tile("Garmin lactaatdrempel", S.garmin?S.garmin+"<small>/km</small>":"–", Z.garmin_lt_hr?`bij ${Z.garmin_lt_hr} bpm · automatisch bijgewerkt`:(D.garmin_linked?"":"koppel Garmin"), "--c1", H.map(h=>h.garmin)),
+    tile("Model (VDOT)", S.model?S.model+"<small>/km</small>":"–", Z.vdot_now?`VDOT ${fmt(Z.vdot_now,1)} · elke week bijgewerkt`:"", "--c2", H.map(h=>h.model)),
   ].join("");
   const diff = ss.model && ss.garmin ? ss.model - ss.garmin : null;
   $("#zNote").innerHTML = diff!=null && Math.abs(diff) >= 10 ? `<div class="banner laag"><span class="badge orange">Let op</span><span class="muted">
     Garmin schat je drempeltempo op ${S.garmin}/km, ${Math.abs(diff)} s/km ${diff>0?"sneller":"langzamer"} dan wat je (bijna) maximale inspanningen laten zien (${S.model}/km).
     Een 5 km- of 10 km-wedstrijd op volle kracht geeft uitsluitsel. Tot die tijd is je hartslag de betrouwbaarste maat voor intensiteit.</span></div>` : "";
   mk("cThr", {type:"line", data:{labels:H.map(h=>h.label), datasets:[
-    {label:"Garmin", data:H.map(h=>h.garmin), borderColor:css("--purple"), backgroundColor:css("--purple"), pointRadius:4, tension:.3, spanGaps:true},
-    {label:"Model", data:H.map(h=>h.model), borderColor:css("--accent"), backgroundColor:css("--accent"), borderWidth:2.5, pointRadius:3, tension:.3, spanGaps:true},
+    {label:"Garmin", data:H.map(h=>h.garmin), borderColor:css("--c3"), backgroundColor:css("--c3"), pointRadius:4, tension:.3, spanGaps:true},
+    {label:"Model", data:H.map(h=>h.model), borderColor:css("--c1"), backgroundColor:css("--c1"), borderWidth:2.5, pointRadius:3, tension:.3, spanGaps:true},
   ]}, options:opts({tooltipTitle:weekTip(H), y:{reverse:true, ticks:{callback:v=>mmss(v)}, title:{display:true,text:"min/km"}},
     extra:{plugins:{tooltip:{callbacks:{title:weekTip(H), label:c=>`${c.dataset.label}: ${mmss(c.raw)}/km`}}}}})});
   const dn = Z.daniels_now, d12 = Z.daniels_12;
@@ -1315,7 +1316,7 @@ async function openRun(id){
     <div class="grid g2"><div class="card"><h3>Splits per km</h3><div class="tablewrap"><table>${splitsTable(det.splits)}</table></div></div>
     ${!r.efforts.some(e=>e.hard) ? "" : `<div class="card"><h3>Beste stukken</h3><div class="tablewrap"><table><thead><tr><th>Afstand</th><th>Tijd</th><th>VDOT</th></tr></thead><tbody>${r.efforts.map(e=>`<tr><td>${e.label}</td><td><b>${e.time}</b></td><td>${fmt(e.vdot,1)} ${e.hard?"◆":'<span class="badge">submax</span>'}</td></tr>`).join("")||'<tr><td colspan="3" class="muted">–</td></tr>'}</tbody></table></div></div>`}</div>`;
   const draw = k => {
-    const col = {pace:"--accent", hr:"--red", cadence:"--teal", watts:"--purple"}[k];
+    const col = "--accent";
     mk("cRun", {data:{labels:det.distance, datasets:[
       {type:"line", label:{pace:"Tempo", hr:"Hartslag", cadence:"Cadans", watts:"Vermogen"}[k], data:det[k], borderColor:css(col), borderWidth:1.8, pointRadius:0, tension:.2, spanGaps:true},
     ]}, options:opts({legend:false, tooltipTitle:safeTitle(i=>`${det.distance[i[0].dataIndex]} km`), x:{ticks:{maxTicksLimit:10, callback:(v,i)=>det.distance[i]?.toFixed(0)+" km"}},

@@ -194,7 +194,7 @@ const KY = (() => {
 
     const mBody = new T.MeshStandardMaterial({color: col(dark ? "#c3cbd6" : "#c9d0da"), roughness: .55, metalness: .05});
     const mDark = new T.MeshStandardMaterial({color: col(dark ? "#5b6472" : "#6b7482"), roughness: .6});
-    const accent = cssv("--accent") || "#C6F432";
+    const accent = cssv("--accent") || "#38D9F5";
     const mHl = new T.MeshStandardMaterial({color: col(accent), emissive: col(accent), emissiveIntensity: .25, roughness: .5});
     const mProp = new T.MeshStandardMaterial({color: col(dark ? "#4b5360" : "#a9b1bc"), roughness: .8});
     const mMat = new T.MeshStandardMaterial({color: col(cssv("--teal") || "#0d9488"), roughness: .9, transparent: true, opacity: .55});
