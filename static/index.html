@@ -521,7 +521,7 @@ header{background:color-mix(in srgb,var(--bg) 85%,transparent)}
   <section class="view" data-view="prestaties">
     <div class="card" id="hrPaceCard"><div class="row between"><div><h3 id="hrPaceTitle">Tempo bij vaste hartslag</h3><p class="cap" id="hrPaceCap"></p></div><span class="badge" id="hrPaceBadge"></span></div>
       <div class="chart" style="height:260px"><canvas id="cHrPace"></canvas></div></div>
-    <div class="card"><h3>Prestatieniveau</h3><p class="cap">VDOT per week sinds de startdatum (◆ = maximale inspanning, ● = schatting uit hartslag) en de trend. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
+    <div class="card"><h3>Prestatieniveau</h3><p class="cap">VDOT per week sinds de startdatum (◆ = maximale inspanning, ● = schatting uit hartslag). Stippellijn = trend door alleen deze weken; vanaf 3 weken met een VDOT krijgt hij een helling. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
     <div class="card"><div class="row between"><div><h3>Voorspelde wedstrijdtijden</h3><p class="cap" id="predCap"></p></div></div><div class="tablewrap"><table id="predTable"></table></div></div>
     <div class="grid g2">
       <div class="card"><h3>Beste prestaties</h3><p class="cap" id="bestCap">Snelste stukken uit je runs sinds de startdatum</p><div class="tablewrap"><table id="best"></table></div></div>
@@ -947,20 +947,24 @@ function renderLastSession(){
 }
 
 // ===================================================================== startdatum
-let START = null;
+let START = null, PENDING_START = null;  // PENDING: online gekozen, nog niet verwerkt door GitHub
 const weekOf = ds => { const d = new Date(ds+"T12:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const sinceStart = (rows, key="date") => (rows||[]).filter(r => r[key] >= START);
 const weeksSince = rows => (rows||[]).filter(r => r.week >= weekOf(START));
 function initStart(){
-  const want = store.get("start_date", "") || D.start_date;
+  if (PENDING_START === D.start_date) PENDING_START = null;
+  const want = PENDING_START || D.start_date;  // de opgeslagen startdatum (settings.json) geldt overal
   START = want < D.min_date ? D.min_date : want > D.today ? D.today : want;
   const el = $("#startDate"); el.min = D.min_date; el.max = D.today; el.value = START;
 }
 $("#startDate").onchange = async e => {
   const v = e.target.value; if (!v || !D) return;
-  store.set("start_date", v);
   if (!STATIC){ try { await api("/api/settings", {start_date:v}); } catch(err){ toast(err.message); } await load(); }  // lokaal: ook inzichten en meldingen
-  else { initStart(); render(); }
+  else {  // online: direct filteren op dit apparaat; niveau, voorspellingen en tempo's via GitHub opnieuw berekenen
+    PENDING_START = v; initStart(); render();
+    try { await api("/api/settings", {start_date:v}); toast("VDOT, voorspellingen en tempo's worden via GitHub bijgewerkt (1–2 min).", 5000); }
+    catch(err){ toast(err.message, 6000); }
+  }
 };
 
 // ===================================================================== render
@@ -983,20 +987,27 @@ const sinceDelta = (now, then, dec=1, unit="", lowerBetter=false, fmtFn=null) =>
   const d = now - then; if (Math.abs(d) < Math.pow(10,-dec)/2) return `gelijk sinds ${dayLabel(START).split(" · ")[0]}`;
   const good = lowerBetter ? d < 0 : d > 0;
   return `<span class="delta ${good?"up":"down"}">${d>0?"▲":"▼"} ${fmtFn?fmtFn(Math.abs(d)):fmt(Math.abs(d),dec)}${unit}</span> sinds ${dayLabel(START).split(" · ")[0]}`; })();
+// Tempo bij vaste hartslag vanaf de startdatum: trend = mediaan van de laatste 4 runs (niet na een zware training),
+// alleen runs vanaf de startdatum
+function hpSince(points){
+  const fresh = [];
+  return sinceStart(points).map(p => { if (!p.tired) fresh.push(p.at_ref);
+    const f = fresh.slice(-4).sort((a,b)=>a-b), m = f.length ? (f.length%2 ? f[(f.length-1)/2] : (f[f.length/2-1]+f[f.length/2])/2) : null;
+    return {...p, trend: m!=null ? Math.round(m) : null}; });
+}
 function kpis(){
   const P = D.performance, O = D.overview;
-  const vo = sinceStart(P.vo2max_days), vBefore = [...(P.vo2max_days||[])].reverse().find(x => x.date < START) || vo[0];
+  const vo = sinceStart(P.vo2max_days);
   const W = weeksSince(P.weeks);
-  const hp = sinceStart(P.hr_pace?.points||[]), hpTrend = hp.filter(p=>p.trend!=null);
+  const hp = hpSince(P.hr_pace?.points||[]), hpTrend = hp.filter(p=>p.trend!=null);
   const TW = weeksSince(D.training.weeks), done = TW.filter(w => w.week < D.this_week), kmw = done.length ? done : TW;
-  const ctl = sinceStart(O.ctl_days), ctlBefore = [...(O.ctl_days||[])].reverse().find(x => x.date < START) || ctl[0];
-  const rec = D.recovery.days.slice(-28);
+  const ctl = sinceStart(O.ctl_days), rec = sinceStart(D.recovery.days);
   return {
-    vo2: {value: vo.at(-1)?.v ?? P.vo2max, ref: vBefore?.v, spark: vo.map(x=>x.v)},
-    vdot: {value: P.vdot?.now, ref: (P.trend_fit||[]).find(f => f.week >= weekOf(START))?.fit, spark: W.map(w=>w.vdot)},
+    vo2: {value: vo.at(-1)?.v ?? P.vo2max, ref: vo[0]?.v, spark: vo.map(x=>x.v)},
+    vdot: {value: P.vdot?.now, ref: vdotTrend(W).find(v => v!=null), spark: W.map(w=>w.vdot)},
     hr: {value: hpTrend.at(-1)?.trend, ref: hpTrend[0]?.trend, n: hp.length, spark: hp.map(p=>p.at_ref), ref_hr: P.hr_pace?.ref || 145},
     km: {value: kmw.length ? kmw.reduce((a,w)=>a+w.km,0)/kmw.length : null, n: kmw.length, spark: TW.map(w=>w.km)},
-    ctl: {value: ctl.at(-1)?.v, ref: ctlBefore?.v, spark: ctl.map(x=>x.v)},
+    ctl: {value: ctl.at(-1)?.v, ref: ctl[0]?.v, spark: ctl.map(x=>x.v)},
     rd: {...O.readiness, spark: rec.map(x=>x.readiness)},
     hrv: {value: O.hrv, spark: rec.map(x=>x.hrv)},
   };
@@ -1074,12 +1085,12 @@ function renderRecoveryMini(){
   $("#recMore").onclick = () => showTab("herstel");
 }
 function renderHrPace(){
-  const H = D.performance.hr_pace, pts = sinceStart(H?.points), T = s => mmss(s);
+  const H = D.performance.hr_pace, pts = hpSince(H?.points), T = s => mmss(s);
   if (!H || !pts.length){ charts.cHrPace?.destroy(); delete charts.cHrPace;
     $("#hrPaceCap").textContent = "Nog geen rustige, gelijkmatige duurloop sinds de startdatum."; $("#hrPaceBadge").textContent = ""; return; }
   $("#hrPaceTitle").textContent = `Tempo bij ${H.ref} bpm`;
   $("#hrPaceCap").innerHTML = `Uit je rustige, gelijkmatige duurlopen (hartslag tot ±${H.z2_top+7}): tempo na de eerste 5 minuten, met hellingcorrectie, omgerekend naar ${H.ref} bpm. `+
-    `Sneller = betere aerobe vorm. Open rondje = de dag na een zware training, of tot 3 dagen na een zeer zware (hartslag dan vaak hoger, telt niet mee in de trend).`;
+    `Sneller = betere aerobe vorm. Open rondje = de dag na een zware training, of tot 3 dagen na een zeer zware (hartslag dan vaak hoger, telt niet mee in de trend). Trend = mediaan van de laatste 4 runs, alleen vanaf de startdatum.`;
   const tr = pts.map(p=>p.trend).filter(v=>v!=null), d = tr.length>1 ? tr.at(-1) - tr[0] : null;
   $("#hrPaceBadge").className = `badge ${d==null||Math.abs(d)<3?"":d<0?"green":"orange"}`;
   $("#hrPaceBadge").textContent = d==null ? `${pts.length} run${pts.length===1?"":"s"}` : Math.abs(d)<3 ? `stabiel · ${T(tr.at(-1))}/km` : `${d<0?"":"+"}${d} s/km sinds ${dayLabel(pts[0].date).split(" · ")[0]}`;
@@ -1094,13 +1105,26 @@ function renderHrPace(){
       tooltip:{callbacks:{title:safeTitle(items=>{ const p = pts[items[0].dataIndex]; return `${dayLabel(p.date)} · ${p.name}`; }),
         label:c=>{ const p = pts[c.dataIndex]; return c.datasetIndex ? `Trend: ${T(c.raw)}/km` : [`Bij ${H.ref} bpm: ${T(p.at_ref)}/km`, `Gelopen: ${T(p.pace)}/km bij ${p.hr} bpm · ${fmt(p.km,1)} km`, ...(p.tired?[typeof p.tired==="string"?p.tired:"Dag na een zware training"]:[])]; }}}}}})});
 }
+// Echte trend door de week-VDOT's vanaf de startdatum (niets van daarvoor telt mee): gewogen lineaire regressie,
+// recente weken en echte (bijna) maximale inspanningen zwaarder, helling begrensd op 0,25 VDOT/week (~1 per maand).
+function vdotTrend(rows){
+  const runs = Object.fromEntries(D.training.weeks.map(w=>[w.week, w.runs||1]));
+  const pts = rows.map((r,i)=>({x:i, y:r.vdot, w:Math.exp((i-rows.length+1)/12) * (runs[r.week]||1) * (r.src==="race"?2:1)})).filter(p=>p.y!=null);
+  if (!pts.length) return rows.map(()=>null);
+  const sw = pts.reduce((a,p)=>a+p.w,0), mx = pts.reduce((a,p)=>a+p.w*p.x,0)/sw, my = pts.reduce((a,p)=>a+p.w*p.y,0)/sw;
+  const sxx = pts.reduce((a,p)=>a+p.w*(p.x-mx)**2,0);
+  let slope = pts.length>=3 && sxx>0 ? pts.reduce((a,p)=>a+p.w*(p.x-mx)*(p.y-my),0)/sxx : 0;
+  slope = Math.max(-0.25, Math.min(0.25, slope));
+  const x0 = pts[0].x, x1 = pts.at(-1).x;
+  return rows.map((r,i)=> i>=x0 && i<=Math.max(x1, rows.length-1) ? Math.round((my + slope*(i-mx))*100)/100 : null);
+}
 function renderPerformance(){
   renderHrPace();
   const P = D.performance, w0 = weekOf(START), keep = P.weeks.map(w => w.week >= w0), rows = P.weeks.filter((w,i)=>keep[i]);
-  const fit = Object.fromEntries((P.trend_fit||[]).map(f=>[f.week,f.fit]));
+  const fit = vdotTrend(rows);
   const vo2 = P.vo2max_weeks.filter((v,i)=>keep[i]);
   mk("cVdot", {type:"line", data:{labels:rows.map(r=>r.label), datasets:[
-    {label:"Trend", data:rows.map(r=>fit[r.week]??null), spanGaps:true, borderColor:css("--faint"), borderDash:[2,3], borderWidth:1.5, pointRadius:0},
+    {label:"Trend", data:rows.map((r,i)=>fit[i]), spanGaps:true, borderColor:css("--faint"), borderDash:[4,4], borderWidth:2, pointRadius:0},
     {label:"VDOT", data:rows.map(r=>r.vdot??null), borderColor:css("--c1"), backgroundColor:css("--c1"), borderWidth:2.5, tension:.3, spanGaps:true,
       pointStyle:rows.map(r=>r.src==="race"?"rectRot":"circle"), pointRadius:rows.map(r=>r.src==="race"?6:4), pointHoverRadius:7,
       pointBackgroundColor:rows.map(r=>r.prov?css("--card"):css("--c1"))},

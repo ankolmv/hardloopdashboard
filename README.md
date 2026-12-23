@@ -11,9 +11,10 @@ het begin van het Coach-plan) en vergelijkt elke run met de doelen van de Coach-
 4. Dubbelklik `start_dashboard.bat` → http://localhost:8765 en klik *Synchroniseren*.
 
 ## Tabs
-Bovenin staat **Vanaf**: de startdatum. Overzicht, Prestaties, Training en Zones tonen alles vanaf die datum;
-Herstel (laatste 12 weken) en Activiteiten (alle runs) niet. Lokaal wordt de datum bewaard in `settings.json`
-(ook voor de inzichten en meldingen); online geldt hij per apparaat en werkt hij direct.
+Bovenin staat **Vanaf**: de startdatum (bewaard in `settings.json`, dus op alle apparaten). Overzicht, Prestaties,
+Training en Zones tonen alles vanaf die datum; Herstel (laatste 12 weken) en Activiteiten (alle runs) niet.
+Ook je prestatieniveau (VDOT "nu", voorspelde tijden, Daniels-tempo's, modeldrempel) gebruikt alleen runs vanaf
+die datum. Online filtert de pagina direct; niveau en voorspellingen volgen na de GitHub-run (1–2 min).
 
 | Tab | Inhoud |
 |---|---|

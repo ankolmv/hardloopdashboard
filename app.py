@@ -352,13 +352,18 @@ def build_payload(km_override=None):
     snaps = data.get("garmin_snapshots") or []
     snap = snaps[-1] if snaps else {}
 
-    best_recent = P.recent_best(runs, today)
-    tr = P.trend([{**w, "n": w["runs"]} for w in all_weeks], today,
+    # Prestatieniveau (VDOT "nu", voorspellingen, tempo's): alleen data vanaf de startdatum telt mee.
+    # De kalibratie van hartslag naar VDOT (uit al je inspanningen) blijft wel gelden.
+    start_dt = start_date(settings, coach)
+    start_week = M.week_start(dt.date.fromisoformat(start_dt)).isoformat()
+    since_runs = [r for r in runs if r["date"] >= start_dt]
+    best_recent = P.recent_best(since_runs, today)
+    tr = P.trend([{**w, "n": w["runs"]} for w in all_weeks if w["week"] >= start_week], today,
                  anchor=best_recent["value"] if best_recent else None)
-    if tr:  # voorbije weken met dezelfde bodem als "nu": je beste inspanning tot en met die week
+    if tr:  # voorbije weken met dezelfde bodem als "nu": je beste inspanning (sinds de startdatum) tot en met die week
         for f in tr["fit"]:
             end = dt.date.fromisoformat(f["week"]) + dt.timedelta(days=6)
-            b = P.recent_best([r for r in runs if r["date"] <= end.isoformat()], min(end, today))
+            b = P.recent_best([r for r in since_runs if r["date"] <= end.isoformat()], min(end, today))
             if b and b["value"] > f["fit"]:
                 f["fit"] = round(b["value"], 2)
     floors = ctx.get("hr_floors")
@@ -376,7 +381,6 @@ def build_payload(km_override=None):
     avg_km = statistics.mean(w["km"] for w in all_weeks[-4:]) if all_weeks else 0
     longest = max([w["longest"] or 0 for w in all_weeks[-6:]] or [0])
 
-    start_dt = start_date(settings, coach)
     hist = (M.week_start(today) - dt.timedelta(weeks=HISTORY_WEEKS - 1)).isoformat()
     rec_start = (M.week_start(today) - dt.timedelta(weeks=RECOVERY_WEEKS - 1)).isoformat()
     weeks = [w for w in all_weeks if w["week"] >= hist]
