@@ -52,7 +52,7 @@ Herstel (laatste 12 weken) en Activiteiten (alle runs) niet. Lokaal wordt de dat
 ## Kracht & yoga
 Oefeningen zonder gewichten tegen stijfheid van fietsen en hardlopen. Kies per dag **yoga**, **kracht** of **beide** en de duur
 (kort ~10, middel ~20, lang ~30 min); het dashboard stelt de sessie samen (opwarmen → oefeningen → ontspannen) en begeleidt je
-met een bewegende 3D-pop (oranje = de spieren die werken of rekken; sleep om te draaien), aftellen, herhalingen tellen, piepjes en
+met een bewegende 3D-pop (gekleurd = de spieren die werken of rekken; sleep om te draaien), aftellen, herhalingen tellen, piepjes en
 "wissel van kant". De 3D-pop gebruikt three.js (r128, cdnjs) en wordt pas geladen als je een oefening opent; zonder WebGL of
 internet blijft het 2D-poppetje staan. Elke krachtsessie bevat benen, heupen/billen, romp (buikspieren), bovenlijf (opdrukken) en kuiten.
 - **Opbouw** per onderdeel (kracht en yoga apart) op basis van het aantal gedane sessies, niet van kalenderweken:

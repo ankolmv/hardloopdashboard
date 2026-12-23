@@ -194,7 +194,7 @@ const KY = (() => {
 
     const mBody = new T.MeshStandardMaterial({color: col(dark ? "#c3cbd6" : "#c9d0da"), roughness: .55, metalness: .05});
     const mDark = new T.MeshStandardMaterial({color: col(dark ? "#5b6472" : "#6b7482"), roughness: .6});
-    const accent = cssv("--accent") || "#fc4c02";
+    const accent = cssv("--accent") || "#C6F432";
     const mHl = new T.MeshStandardMaterial({color: col(accent), emissive: col(accent), emissiveIntensity: .25, roughness: .5});
     const mProp = new T.MeshStandardMaterial({color: col(dark ? "#4b5360" : "#a9b1bc"), roughness: .8});
     const mMat = new T.MeshStandardMaterial({color: col(cssv("--teal") || "#0d9488"), roughness: .9, transparent: true, opacity: .55});
@@ -1093,7 +1093,7 @@ const KY = (() => {
       el.innerHTML = `<div class="ky-p-top"><b>${TYPES[S.type].n} · ~${S.min} min</b><button class="btn icon" id="kyX">✕</button></div>
         <div class="ky-p-intro"><h2>Klaar voor je ${TYPES[S.type].n.toLowerCase()}sessie?</h2>
           ${S.need.length ? `<p>Leg klaar: <b>${S.need.join(", ")}</b>.</p>` : ""}
-          <ul><li>Het poppetje laat steeds zien wat je doet. De <b style="color:var(--accent)">oranje</b> delen zijn de spieren die werken of rekken.</li>
+          <ul><li>Het poppetje laat steeds zien wat je doet. De <b style="color:var(--accent)">gekleurde</b> delen zijn de spieren die werken of rekken.</li>
             <li>Bij herhalingen telt het dashboard mee op het tempo van het poppetje. Ben je eerder klaar? Tik op <b>Klaar</b>.</li>
             <li>Je hoort een piepje bij elke overgang. Pijn (scherp, stekend)? Sla de oefening over.</li></ul>
           <div class="ky-p-list">${S.blocks.map(b => `<div><b>${b.title}</b>${b.rounds > 1 ? ` · ${b.rounds} rondes` : ""}<div class="muted">${b.items.map(it => esc(EX[it.id].v[it.vi].name)).join(" · ")}</div></div>`).join("")}</div>

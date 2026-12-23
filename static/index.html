@@ -5,24 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prestatiedashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#f4f5f7;--bg2:#eceef2;--card:#ffffff;--text:#14171c;--muted:#6b7280;--faint:#9ca3af;--line:#e6e8ec;--chip:#f1f3f6;
-  --accent:#fc4c02;--accent2:#ff8a3d;--blue:#2563eb;--purple:#7c3aed;--green:#16a34a;--orange:#e88a00;--red:#dc2626;--teal:#0d9488;--pink:#db2777;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);--radius:16px;
+  /* Donker en data: lime + cyaan als accent, geen oranje (geel = waarschuwing). Licht = dezelfde stijl op lichtgrijs. */
+  --bg:#EEF2F6;--bg2:#E6EBF1;--card:#FFFFFF;--text:#0B0F14;--muted:#5B6B7D;--faint:#8A98A8;--line:#D9E0E8;--chip:#EDF1F5;
+  --accent:#5E8C00;--accent-fill:#C6F432;--on-accent:#0B0F14;
+  --blue:#2563EB;--purple:#7C3AED;--green:#16A34A;--orange:#CA8A04;--red:#E11D48;--teal:#0891B2;--pink:#DB2777;
+  --shadow:none;--radius:12px;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 :root[data-theme="dark"]{
-  --bg:#0c0e12;--bg2:#12151b;--card:#161a21;--text:#eceef1;--muted:#9aa3ae;--faint:#6b7480;--line:#252a33;--chip:#1f242c;
-  --blue:#60a5fa;--purple:#a78bfa;--green:#4ade80;--orange:#fbbf24;--red:#f87171;--teal:#2dd4bf;--pink:#f472b6;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --bg:#0B0F14;--bg2:#0F151C;--card:#121821;--text:#E8EEF4;--muted:#8394A8;--faint:#5A6B7E;--line:#1F2A36;--chip:#18212C;
+    --accent:#C6F432;--accent-fill:#C6F432;--on-accent:#0B0F14;
+    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#38D9F5;--pink:#F472B6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0c0e12;--bg2:#12151b;--card:#161a21;--text:#eceef1;--muted:#9aa3ae;--faint:#6b7480;--line:#252a33;--chip:#1f242c;
-    --blue:#60a5fa;--purple:#a78bfa;--green:#4ade80;--orange:#fbbf24;--red:#f87171;--teal:#2dd4bf;--pink:#f472b6;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    --bg:#0B0F14;--bg2:#0F151C;--card:#121821;--text:#E8EEF4;--muted:#8394A8;--faint:#5A6B7E;--line:#1F2A36;--chip:#18212C;
+    --accent:#C6F432;--accent-fill:#C6F432;--on-accent:#0B0F14;
+    --blue:#5B9DFF;--purple:#A78BFA;--green:#4ADE80;--orange:#FACC15;--red:#FF5C7A;--teal:#38D9F5;--pink:#F472B6;
   }
 }
 *{box-sizing:border-box}
@@ -35,7 +37,7 @@ button,input,select{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1320px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;flex:none}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent-fill);display:grid;place-items:center;color:#fff;flex:none}
 .brand h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
 .brand .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctrl{display:flex;gap:8px;align-items:center}
@@ -86,41 +88,6 @@ main{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
 .between{justify-content:space-between}
 .muted{color:var(--muted)}
 .section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:8px 2px -4px}
-
-/* ---------- hero ---------- */
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:24px;color:#fff;
-  background:radial-gradient(1200px 400px at 110% -20%,rgba(255,255,255,.18),transparent 60%),linear-gradient(135deg,#fc4c02 0%,#ff6a1a 45%,#ff9248 100%);box-shadow:0 10px 30px rgba(252,76,2,.25)}
-:root[data-theme="dark"] .hero{background:radial-gradient(1200px 400px at 110% -20%,rgba(255,255,255,.10),transparent 60%),linear-gradient(135deg,#c43a00 0%,#e2560c 50%,#f07a2c 100%)}
-.hero-grid{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
-@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:18px}}
-.ring{width:150px;height:150px;position:relative;flex:none}
-.ring svg{transform:rotate(-90deg)}
-.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.ring .pct{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.ring .pl{font-size:11px;opacity:.85;margin-top:2px}
-.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.hero .goal{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px;line-height:1.1}
-.hero .goal small{font-size:16px;font-weight:600;opacity:.85}
-.hero .stat-row{display:flex;flex-wrap:wrap;gap:22px;margin-top:14px}
-.hero .stat .k{font-size:11.5px;opacity:.8;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.hero .stat .v{font-size:20px;font-weight:750}
-.hero .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:999px;font-weight:600;font-size:12.5px}
-.goal-edit{display:grid;gap:8px;min-width:220px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px}
-.goal-edit label{font-size:11.5px;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
-.goal-edit input{width:100%;background:rgba(255,255,255,.95);color:#14171c;border:0;border-radius:9px;padding:8px 10px;font-weight:600}
-.goal-edit .btn{background:#fff;color:var(--accent);border:0;justify-content:center;font-weight:700}
-.goal-edit .msg{font-size:12px;min-height:16px}
-.hero-chart{margin-top:20px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px 8px}
-.hero-chart .hc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12.5px}
-.hero-chart .hc-head b{font-size:13px}
-.hero-chart .hc-head span{opacity:.85}
-.hero-chart .hc{position:relative;height:210px;margin-top:6px}
-@media (max-width:600px){.hero-chart .hc{height:180px}}
-.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
-.timeline div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px}
-.timeline .k{font-size:11px;opacity:.85;white-space:nowrap}
-.timeline .v{font-weight:750;font-size:16px}
-.timeline .r{font-size:11px;opacity:.75}
 
 /* ---------- tegel-indeling: nooit 4+1, wel 5 op een rij of 3+2 ---------- */
 .tiles{grid-template-columns:repeat(5,1fr)}
@@ -498,6 +465,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   .ky-items{grid-template-columns:1fr 1fr}
   .ky-lib{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ---------- stijl: donker en data ---------- */
+.logo{background:var(--accent-fill);color:var(--on-accent);border-radius:8px}
+.btn{border-radius:8px}
+.btn.primary{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-weight:700}
+.tab.on{color:var(--text);border-color:var(--accent-fill)}
+.tab.on svg{color:var(--accent)}
+.card{box-shadow:none}
+.card h3{font-weight:600}
+.tnum,.tile .v,.kv .v,.act .m b,.act .d b,.sug-title,.cstep .t,.ky-reps,.ky-ring-t{font-family:var(--mono);letter-spacing:-.02em}
+.tile .v{font-weight:600}
+.tile .k,.kv .k,.section-title,.act .m span,.act .d span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;font-size:11px;font-weight:500}
+.kv div,.insight,.cstep{border-radius:8px}
+.chip.on{background:var(--accent-fill);color:var(--on-accent);border-color:var(--accent-fill)}
+.ky-num{background:var(--accent-fill);color:var(--on-accent)}
+.act:hover{box-shadow:none;border-color:var(--accent)}
+header{background:color-mix(in srgb,var(--bg) 85%,transparent)}
+::selection{background:var(--accent-fill);color:var(--on-accent)}
 </style>
 </head>
 <body>
@@ -522,21 +507,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
   <!-- OVERZICHT -->
   <section class="view" data-view="overzicht">
+    <div class="card" id="lastCard"></div>
     <div class="grid tiles" id="tiles"></div>
+    <div class="card"><div class="row between"><div><h3>Inzichten</h3><p class="cap" id="insCap">Automatisch uit je data, vanaf de startdatum</p></div><div class="chips" id="insChips"></div></div><div class="ins" id="insights"></div></div>
     <div class="grid g2">
       <div class="card" id="coachCard"></div>
       <div class="card" id="recCard"></div>
     </div>
-    <div class="card" id="lastCard"></div>
-    <div class="card"><div class="row between"><div><h3>Inzichten</h3><p class="cap" id="insCap">Automatisch uit je data, vanaf de startdatum</p></div><div class="chips" id="insChips"></div></div><div class="ins" id="insights"></div></div>
   </section>
 
   <!-- PRESTATIES -->
   <section class="view" data-view="prestaties">
-    <div class="card"><h3>Prestatieniveau en projectie</h3><p class="cap">VDOT per week sinds de startdatum (◆ = maximale inspanning, ● = schatting uit hartslag), trend en 12 weken vooruit met onzekerheidsband. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
-    <div class="card"><div class="row between"><div><h3>Voorspelde wedstrijdtijden</h3><p class="cap" id="predCap"></p></div></div><div class="tablewrap"><table id="predTable"></table></div></div>
     <div class="card" id="hrPaceCard"><div class="row between"><div><h3 id="hrPaceTitle">Tempo bij vaste hartslag</h3><p class="cap" id="hrPaceCap"></p></div><span class="badge" id="hrPaceBadge"></span></div>
       <div class="chart" style="height:260px"><canvas id="cHrPace"></canvas></div></div>
+    <div class="card"><h3>Prestatieniveau</h3><p class="cap">VDOT per week sinds de startdatum (◆ = maximale inspanning, ● = schatting uit hartslag) en de trend. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
+    <div class="card"><div class="row between"><div><h3>Voorspelde wedstrijdtijden</h3><p class="cap" id="predCap"></p></div></div><div class="tablewrap"><table id="predTable"></table></div></div>
     <div class="grid g2">
       <div class="card"><h3>Beste prestaties</h3><p class="cap" id="bestCap">Snelste stukken uit je runs sinds de startdatum</p><div class="tablewrap"><table id="best"></table></div></div>
       <div class="card"><h3>Garmin-fysiologie</h3><p class="cap">Lactaatdrempel en scores die je horloge berekent</p><div id="garminPhys"></div></div>
@@ -1110,23 +1095,16 @@ function renderHrPace(){
 }
 function renderPerformance(){
   renderHrPace();
-  const P = D.performance, w0 = weekOf(START), keep = P.weeks.map(w => w.week >= w0), W = P.weeks.filter((w,i)=>keep[i]), proj = P.projection||[];
-  const rows = [...W, ...proj.filter(p=>!W.some(w=>w.week===p.week))];
-  const idx = Object.fromEntries(rows.map((r,i)=>[r.week,i]));
-  const fit = Object.fromEntries((P.trend_fit||[]).map(f=>[f.week,f.fit])), pj = Object.fromEntries(proj.map(x=>[x.week,x]));
-  const vo2 = [...P.vo2max_weeks.filter((v,i)=>keep[i]), ...rows.slice(W.length).map(()=>null)];
+  const P = D.performance, w0 = weekOf(START), keep = P.weeks.map(w => w.week >= w0), rows = P.weeks.filter((w,i)=>keep[i]);
+  const fit = Object.fromEntries((P.trend_fit||[]).map(f=>[f.week,f.fit]));
+  const vo2 = P.vo2max_weeks.filter((v,i)=>keep[i]);
   mk("cVdot", {type:"line", data:{labels:rows.map(r=>r.label), datasets:[
-    {label:"band", data:rows.map(r=>pj[r.week]?.hi??null), borderWidth:0, pointRadius:0, backgroundColor:alpha(css("--accent"),.14), fill:"+1"},
-    {label:"band2", data:rows.map(r=>pj[r.week]?.lo??null), borderWidth:0, pointRadius:0},
-    {label:"Projectie", data:rows.map((r,i)=>pj[r.week]?.v ?? (pj[rows[i+1]?.week] ? fit[r.week] : null) ?? null), borderColor:css("--accent"), borderDash:[6,5], borderWidth:2.5, pointRadius:0},
-    {label:"Trend", data:rows.map(r=>pj[r.week] ? null : fit[r.week]??null), spanGaps:true, borderColor:css("--faint"), borderDash:[2,3], borderWidth:1.5, pointRadius:0},
+    {label:"Trend", data:rows.map(r=>fit[r.week]??null), spanGaps:true, borderColor:css("--faint"), borderDash:[2,3], borderWidth:1.5, pointRadius:0},
     {label:"VDOT", data:rows.map(r=>r.vdot??null), borderColor:css("--blue"), backgroundColor:css("--blue"), borderWidth:2.5, tension:.3, spanGaps:true,
       pointStyle:rows.map(r=>r.src==="race"?"rectRot":"circle"), pointRadius:rows.map(r=>r.src==="race"?6:4), pointHoverRadius:7,
       pointBackgroundColor:rows.map(r=>r.prov?css("--card"):css("--blue"))},
-    {label:"Garmin VO2max", data:vo2, borderColor:alpha(css("--purple"),.7), borderWidth:1.5, pointRadius:0, spanGaps:true, stepped:true, yAxisID:"y1"},
-  ]}, options:opts({tooltipTitle:weekTip(rows), y:{title:{display:true,text:"VDOT"}}, y1:{title:{display:true,text:"VO2max"}, suggestedMin:40, suggestedMax:60},
-    extra:{plugins:{legend:{position:"top", align:"end", labels:{boxWidth:8, boxHeight:8, usePointStyle:true, padding:14, filter:i=>!i.text.startsWith("band")}},
-      tooltip:{callbacks:{title:weekTip(rows)}, filter:i=>!i.dataset.label.startsWith("band")}}}})});
+    {label:"Garmin VO2max", data:vo2, borderColor:css("--purple"), borderWidth:2, pointRadius:0, spanGaps:true, stepped:true, yAxisID:"y1"},
+  ]}, options:opts({tooltipTitle:weekTip(rows), y:{title:{display:true,text:"VDOT"}}, y1:{title:{display:true,text:"VO2max"}, suggestedMin:40, suggestedMax:60}})});
   const v = P.vdot;
   const anc = v && v.anchored && v.best_recent ? `"Nu" = je beste recente inspanning: VDOT ${fmt(v.best_recent.vdot,1)} in ${esc(v.best_recent.name)} (wk ${isoWeek(v.best_recent.date)}), de trendlijn alleen zou ${fmt(v.fit_now,1)} geven. ` : "";
   $("#predCap").innerHTML = v ? anc + `Trend ${v.slope_month>=0?"+":""}${fmt(v.slope_month,2)} VDOT/maand${v.raw_slope_month>v.slope_month?` (gemeten +${fmt(v.raw_slope_month,2)}, begrensd op ~1/maand)`:""}. Kleine tijden = bandbreedte. Halve/hele marathon incl. duurcorrectie bij weinig omvang.` : "";
