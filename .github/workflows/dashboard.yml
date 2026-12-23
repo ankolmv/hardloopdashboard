@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "Actie (sync, goal, settings, push_workout, unpush_workout, save_workout, garmin_zones, fail_test)"
+        description: "Actie (sync, settings, fail_test)"
         required: false
         default: "sync"
       args:
@@ -76,7 +76,6 @@ jobs:
         env:
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           ACTIONS_TOKEN: ${{ secrets.ACTIONS_TOKEN }}
-          ORS_KEY: ${{ secrets.ORS_KEY }}
         run: python cloud.py build site
 
       - name: Meldingen

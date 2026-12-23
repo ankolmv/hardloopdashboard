@@ -22,8 +22,10 @@ def _recent(daily, key, n):
     return [d[key] for d in daily[-n:] if d.get(key) is not None]
 
 
-def build(weeks, runs, tr, hr_ref, pace_ref, n_weeks, daily, snap, model_preds, zone_labels=("Z1–Z2", "Z3", None)):
-    """Lijst van {cat, tone, title, text}. tone: good | warn | neutral | info."""
+def build(weeks, runs, tr, hr_points, hr_ref, n_weeks, daily, snap, model_preds, zone_labels=("Z1–Z2", "Z3", None)):
+    """Lijst van {cat, tone, title, text}. tone: good | warn | neutral | info.
+
+    weeks, runs en hr_points beginnen bij de startdatum van het dashboard."""
     out = []
     add = lambda cat, tone, title, text: out.append({"cat": cat, "tone": tone, "title": title, "text": text})
     active = [w for w in weeks if w["runs"]]
@@ -58,15 +60,20 @@ def build(weeks, runs, tr, hr_ref, pace_ref, n_weeks, daily, snap, model_preds, 
             + ("Garmin is optimistischer: het baseert zich vooral op VO2max." if diff > 30 else
                "Ze liggen dicht bij elkaar." if abs(diff) <= 30 else "Het model is optimistischer dan Garmin."))
 
-    pr = [p for p in pace_ref if p.get("pace")]
-    if len(pr) >= 3:
-        first = statistics.mean(p["pace"] for p in pr[:2])
-        last = statistics.mean(p["pace"] for p in pr[-2:])
+    fresh = [p for p in hr_points if not p.get("tired")]
+    if len(fresh) >= 4:
+        first = statistics.median(p["at_ref"] for p in fresh[:2])
+        last = statistics.median(p["at_ref"] for p in fresh[-2:])
         d = first - last
         if abs(d) >= 3:
             add("prestatie", "good" if d > 0 else "warn", "Aerobe fitheid",
-                f"Bij hartslag {hr_ref} loop je nu {_pace(last)}: {abs(d):.0f} s/km "
-                f"{'sneller' if d > 0 else 'langzamer'} dan aan het begin van de periode.")
+                f"Bij hartslag {hr_ref} loop je nu ~{_pace(last)}: {abs(d):.0f} s/km "
+                f"{'sneller' if d > 0 else 'langzamer'} dan aan het begin (startdatum).")
+        else:
+            add("prestatie", "neutral", "Aerobe fitheid", f"Bij hartslag {hr_ref} loop je stabiel ~{_pace(last)}.")
+    elif hr_points:
+        add("prestatie", "info", "Tempo bij vaste hartslag",
+            f"Nog {len(fresh)} rustige run(s) sinds de startdatum; vanaf 4 runs is de trend bij {hr_ref} bpm te zien.")
 
     # ---- Training
     if len(weeks) >= 4:
@@ -124,20 +131,6 @@ def build(weeks, runs, tr, hr_ref, pace_ref, n_weeks, daily, snap, model_preds, 
     bb = _recent(daily, "bb_high", 7)
     if len(bb) >= 3 and statistics.mean(bb) < 60:
         add("herstel", "warn", "Body Battery laag", f"Je Body Battery komt gemiddeld maar tot {statistics.mean(bb):.0f}. Je laadt 's nachts onvoldoende op.")
-
-    # ---- Techniek
-    cad = [w["cadence"] for w in active if w.get("cadence")]
-    if len(cad) >= 4 and abs(cad[-1] - cad[0]) >= 3:
-        add("techniek", "neutral", "Cadans", f"Je cadans ging van {cad[0]:.0f} naar {cad[-1]:.0f} stappen/min.")
-    eff = [w["eff_power"] for w in active if w.get("eff_power")]
-    if len(eff) >= 4:
-        d = (statistics.mean(eff[-2:]) / statistics.mean(eff[:2]) - 1) * 100
-        if abs(d) >= 2:
-            add("techniek", "good" if d > 0 else "warn", "Loopefficiëntie",
-                f"Je haalt {abs(d):.0f}% {'meer' if d > 0 else 'minder'} snelheid uit elke watt dan aan het begin van de periode.")
-    gp = [w["gct"] for w in active if w.get("gct")]
-    if gp and statistics.mean(gp[-3:]) > 270:
-        add("techniek", "neutral", "Grondcontact", f"Je grondcontacttijd is ~{statistics.mean(gp[-3:]):.0f} ms. Korte versnellingen en sprongkracht helpen dit omlaag te krijgen.")
 
     if n_weeks < 6:
         add("prestatie", "info", "Nog weinig data", f"Pas {n_weeks} weken met volledige data; trends worden elke week betrouwbaarder.")

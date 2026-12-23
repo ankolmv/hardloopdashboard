@@ -112,6 +112,7 @@ def sync_garmin():
     snap["name"] = garmin_client._try(g.get_full_name)
     hist = [s for s in _read(os.path.join("garmin", "snapshots.json"), []) if s.get("date") != snap["date"]]
     _write(os.path.join("garmin", "snapshots.json"), hist + [snap])
+    sync_coach(g, today)
     acts = garmin_client.fetch_activities(g, today - dt.timedelta(days=GARMIN_DAYS), today)
     old = {a["garmin_id"]: a for a in _read(os.path.join("garmin", "activities.json"), [])}
     old.update({a["garmin_id"]: a for a in acts})
@@ -132,6 +133,26 @@ def sync_garmin():
     if not intervals_configured():
         write_garmin_wellness()
     return {"garmin": "ok", "garmin_days": days, "garmin_activities": len(acts), "garmin_filled_runs": filled}
+
+
+COACH = os.path.join("garmin", "coach.json")
+
+
+def sync_coach(g, today):
+    """Garmin Run Coach: geplande trainingen bewaren. Garmin toont alleen de komende dagen, dus voorbije
+    dagen blijven staan zoals ze gepland waren (om een run later met zijn doelen te vergelijken)."""
+    old = _read(COACH, {}) or {}
+    days = old.get("days") or {}
+    known = {d["uuid"]: d["steps"] for d in days.values() if d.get("uuid") and d.get("steps")}
+    new = garmin_client._try(garmin_client.fetch_coach, g, known)
+    if not new:
+        return
+    for date, d in new["days"].items():
+        if date >= today.isoformat() or date not in days:  # vandaag en later: Garmin past het plan aan
+            days[date] = d
+    for date in [k for k in days if k >= today.isoformat() and k not in new["days"]]:
+        days.pop(date)  # niet meer gepland
+    _write(COACH, {"plan": new["plan"], "days": dict(sorted(days.items())), "fetched": today.isoformat()})
 
 
 def _ts(s):
@@ -289,6 +310,7 @@ def load():
         "garmin_activities": _read(os.path.join("garmin", "activities.json"), []),
         "garmin_linked": garmin_client.available(),
         "garmin_extra": _read_dir(os.path.join("garmin", "extra")),
+        "coach": _read(COACH, {}) or {},
     }
 
 

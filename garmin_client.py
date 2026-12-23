@@ -197,6 +197,70 @@ def fetch_snapshot(g, today):
     return out
 
 
+# --------------------------------------------------------------------------- Garmin Run Coach
+STEP_KIND = {"warmup": "warmup", "cooldown": "cooldown", "interval": "interval", "recovery": "recovery",
+             "rest": "rest", "other": "run"}
+
+
+def _coach_steps(steps):
+    """Garmin-workoutstappen omzetten naar {kind, secs|meters, hr:[lo,hi], pace:[traag,snel] s/km} (herhalingen genest)."""
+    out = []
+    for s in sorted(steps or [], key=lambda x: x.get("stepOrder") or 0):
+        if s.get("type") == "RepeatGroupDTO":
+            out.append({"kind": "repeat", "n": int(s.get("numberOfIterations") or 1),
+                        "steps": _coach_steps(s.get("workoutSteps"))})
+            continue
+        st = {"kind": STEP_KIND.get(_g(s, "stepType", "stepTypeKey"), "run")}
+        cond, val = _g(s, "endCondition", "conditionTypeKey"), s.get("endConditionValue")
+        if cond == "time" and val:
+            st["secs"] = round(val)
+        elif cond == "distance" and val:
+            st["meters"] = round(val)
+        tgt, a, b = _g(s, "targetType", "workoutTargetTypeKey"), s.get("targetValueOne"), s.get("targetValueTwo")
+        if tgt == "heart.rate.zone" and a and b:
+            st["hr"] = [round(min(a, b)), round(max(a, b))]
+        elif tgt == "pace.zone" and a and b:  # m/s
+            st["pace"] = [round(1000 / min(a, b)), round(1000 / max(a, b))]
+        out.append(st)
+    return out
+
+
+def fetch_coach(g, known=None):
+    """Actief Garmin Run Coach-plan: fases en de geplande trainingen van de komende dagen (met doelen per stap).
+
+    known: {workoutUuid: steps} van eerder opgehaalde trainingen, om dubbele verzoeken te voorkomen.
+    Garmin geeft alleen de komende ~7 dagen; voorbije trainingen bewaart store.py zelf.
+    """
+    known = known or {}
+    plans = (_try(g.get_active_training_plans) or {}).get("trainingPlanList") or []
+    plan = next((p for p in plans if (p.get("trainingPlanCategory") or "").startswith("FBT")), None)
+    if not plan:
+        return None
+    full = _try(g.get_adaptive_training_plan_by_id, plan["trainingPlanId"]) or {}
+    days = {}
+    for t in full.get("taskList") or []:
+        w = t.get("taskWorkout") or {}
+        date = t.get("calendarDate")
+        if not date:
+            continue
+        if w.get("restDay"):
+            days[date] = {"rest": True, "title": "Rust"}
+            continue
+        uuid = w.get("workoutUuid")
+        steps = known.get(uuid)
+        if steps is None and uuid:
+            det = _try(g.connectapi, f"/workout-service/fbt-adaptive/{uuid}") or {}
+            steps = _coach_steps(_g(det, "workoutSegments", "workoutSteps") or [])
+        days[date] = {"title": w.get("workoutName"), "desc": w.get("workoutDescription"), "uuid": uuid,
+                      "secs": w.get("estimatedDurationInSecs"), "te_label": w.get("trainingEffectLabel"),
+                      "phrase": w.get("workoutPhrase"), "key": bool(t.get("keyWorkout")), "steps": steps or [],
+                      "status": w.get("adaptiveCoachingWorkoutStatus")}
+    phases = [{"start": p.get("startDate"), "end": p.get("endDate"), "phase": p.get("trainingPhase"),
+               "current": p.get("currentPhase")} for p in full.get("adaptivePlanPhases") or plan.get("adaptivePlanPhases") or []]
+    return {"plan": {"id": plan["trainingPlanId"], "name": plan.get("name"), "start": (plan.get("startDate") or "")[:10],
+                     "end": (plan.get("endDate") or "")[:10], "phases": phases}, "days": days}
+
+
 STREAM_KEYS = {"sumDuration": "time", "sumDistance": "distance", "directHeartRate": "heartrate",
                "directSpeed": "velocity_smooth", "directRunCadence": "cadence", "directPower": "watts",
                "directElevation": "altitude", "directLatitude": "lat", "directLongitude": "lng"}

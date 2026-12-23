@@ -51,8 +51,9 @@ def zone_pct(r):
 
 
 # --------------------------------------------------------------------------- analyse van één training
-def analyze_session(r, runs, daily_by, zones, paces):
-    """zones: lijst {from,to,name} (model, 5 zones); paces: Daniels-tempo's in s/km."""
+def analyze_session(r, runs, daily_by, zones, paces, coach=None):
+    """zones: lijst {from,to,name} (Garmin, 5 zones); paces: Daniels-tempo's in s/km;
+    coach: de Garmin Run Coach-training van die dag (doelen per stap), als die er is."""
     kind = classify(r)
     d = dt.date.fromisoformat(r["date"])
     zp = zone_pct(r) or []
@@ -92,6 +93,11 @@ def analyze_session(r, runs, daily_by, zones, paces):
            "temp_c": r.get("temp_c"), "humidity": r.get("humidity")}
 
     z2 = zones[1] if len(zones) > 1 else None
+    cc = coach_check(r, coach) if coach else None
+    # Rustige Coach-training: het doel van de Coach is de maat (bijv. 129–155 bpm), niet de Garmin-zone
+    targets = [s["hr"] for s, _, _ in _flat((coach or {}).get("steps")) if s["kind"] in ("interval", "run") and s.get("hr")]
+    if cc and kind in ("rustig", "lang", "herstel") and len({tuple(x) for x in targets}) == 1:
+        z2 = {"from": targets[0][0], "to": targets[0][1], "name": "Coach"}
     tips, good = [], []
     tip = lambda tone, text: (good if tone == "good" else tips).append({"tone": tone, "text": text})
 
@@ -114,12 +120,13 @@ def analyze_session(r, runs, daily_by, zones, paces):
         tol = round(sum(1 for _, h in samples if h <= top + 3) / len(samples) * 100) if samples else easy_pct
         border = round(sum(1 for _, h in samples if top < h <= top + 3) / len(samples) * 100) if samples else 0
         part = " (los van de versnellingen aan het eind)" if finish else ""
+        zname = "het Coach-doel" if z2.get("name") == "Coach" else "Z2"
         if tol >= 80:
-            tip("good", f"Netjes rustig{part}: {tol}% in Z2 of maximaal 3 slagen erboven"
+            tip("good", f"Netjes rustig{part}: {tol}% in {zname} of maximaal 3 slagen erboven"
                         + (f" ({border}% net boven {top} bpm: grensgebied, voor je lichaam vrijwel hetzelfde)" if border >= 10 else "")
                         + f". Precies waar een {TYPE_LABELS[kind].lower()} voor is.")
         elif tol >= 65:
-            tip("neutral", f"Grotendeels rustig{part}: {tol}% in Z2 of net erboven. Probeer het iets vaker onder {top} bpm te houden; "
+            tip("neutral", f"Grotendeels rustig{part}: {tol}% in {zname} of net erboven. Probeer het iets vaker onder {top} bpm te houden; "
                            f"een paar seconden per km langzamer is genoeg.")
         # Versnellingen (bijv. 6× 20 s) aan het eind horen bij de training: geen fout
         strides = next((m for m in (re.match(r"(\d+)x (\d+)s", x or "") for x in (r.get("intervals") or []))
@@ -143,7 +150,7 @@ def analyze_session(r, runs, daily_by, zones, paces):
                        else " Vaak vermoeidheid, warmte of weinig slaap; één run zegt weinig.")
                 tip("neutral", f"Iets minder efficiënt dan normaal ({pct:+.1f}% tempo per hartslag).{why}")
         if tol < 65:
-            tip("warn", f"Te zwaar voor een {TYPE_LABELS[kind].lower()}: maar {easy_pct}% in Z1–Z2 en {z3 or 0}% in Z3"
+            tip("warn", f"Te zwaar voor een {TYPE_LABELS[kind].lower()}: maar {tol}% binnen {zname} (tot {top} bpm)"
                         f"{f', {z4 + z5}% in Z4–Z5' if (z4 or 0) + (z5 or 0) >= 5 else ''}. "
                         f"Beter: hartslag {z2['from']}–{z2['to']} bpm"
                         f"{f', tempo ~{mmss(paces['E_fast'])}–{mmss(paces['E_slow'])}/km' if paces else ''}. "
@@ -162,6 +169,11 @@ def analyze_session(r, runs, daily_by, zones, paces):
         tip("neutral", f"Intervaltraining: {(z4 or 0) + (z5 or 0)}% in Z4–Z5. Hartslag loopt bij korte blokken achter; "
                        f"stuur de blokken op tempo (~{mmss(paces['I'])}/km) in plaats van op hartslag." if paces else
                        "Intervaltraining: stuur korte blokken op tempo, niet op hartslag.")
+
+    if cc and not (z2 or {}).get("name") == "Coach":
+        coach_tips(cc, tip)
+    elif cc:  # rustige Coach-training: alleen melden als de duur flink afweek
+        coach_tips({**cc, "steps": []}, tip)
 
     if pacing and kind in ("rustig", "lang", "drempel"):
         if pacing["diff_pct"] >= 3:
@@ -205,270 +217,105 @@ def analyze_session(r, runs, daily_by, zones, paces):
         verdict = "Goed, let op het einde"
     return {"type": kind, "type_label": TYPE_LABELS[kind], "verdict": verdict,
             "verdict_cls": "green" if verdict.startswith("Goed") else "orange" if verdict == "Kan beter" else "red",
-            "zones_pct": zp, "pacing": pacing, "context": ctx, "good": good, "tips": tips, "efficiency": efficiency,
+            "zones_pct": zp, "pacing": pacing, "context": ctx, "good": good, "tips": tips, "efficiency": efficiency, "coach": cc,
             "splits": [{**s, "pace": mmss(s["time"])} for s in splits]}
 
 
-# --------------------------------------------------------------------------- techniek
-TECH = {
-    "cadence": {"label": "Cadans", "unit": "spm", "higher": True, "edges": [185, 174, 163, 151], "step": 2,
-                "cue": "Kortere, snellere passen en landen onder je heup in plaats van voor je lichaam.",
-                "drill": "Zet een metronoom (of muziek) op {target} bpm en loop daar 3× 2 min op tijdens een rustige run. "
-                         "Twee keer per week 6× 20 s versnellingen."},
-    "gct": {"label": "Grondcontacttijd", "unit": "ms", "higher": False, "edges": [218, 249, 278, 309], "step": 5,
-            "cue": "Licht en veerkrachtig landen: voet snel weer van de grond, alsof de grond heet is.",
-            "drill": "2× per week: touwtjespringen 3× 1 min, pogo-sprongen 3× 20, kuitheffen 3× 15."},
-    "vo": {"label": "Verticale oscillatie", "unit": "cm", "higher": False, "edges": [6.4, 8.2, 9.8, 11.6], "step": 0.3,
-           "cue": "Duw jezelf naar voren, niet omhoog: lichte voorover-lean vanuit je enkels, blik vooruit.",
-           "drill": "A-skips en B-skips 2× 20 m voor je run; 1× per week 6–8 heuvelsprints van 10 s."},
-    "vr": {"label": "Verticale ratio", "unit": "%", "higher": False, "edges": [6.1, 7.5, 8.7, 10.1], "step": 0.2,
-           "cue": "Minder stuiteren én een krachtigere afzet naar achteren, zodat je pas langer wordt zonder omhoog te springen.",
-           "drill": "1× per week heuvelsprints (6–8× 10 s), 2× per week krachtwerk: squats, lunges, step-ups 3× 10."},
-}
-RATING_NAMES = ["Uitstekend", "Goed", "Gemiddeld", "Onder gemiddeld", "Laag"]
+# --------------------------------------------------------------------------- Garmin Run Coach: doelen per stap
+STEP_NL = {"warmup": "Inlopen", "cooldown": "Uitlopen", "interval": "Blok", "recovery": "Herstel", "rest": "Rust", "run": "Lopen"}
 
 
-def _rate(key, v):
-    t, e = TECH[key], TECH[key]["edges"]
-    if t["higher"]:
-        return 0 if v > e[0] else 1 if v >= e[1] else 2 if v >= e[2] else 3 if v >= e[3] else 4
-    return 0 if v < e[0] else 1 if v < e[1] else 2 if v < e[2] else 3 if v < e[3] else 4
-
-
-def _tech_value(r, key):
-    v = {"cadence": r.get("cadence"), "gct": r.get("gct"), "vr": r.get("vert_ratio"),
-         "vo": (r.get("vert_osc") / 10) if r.get("vert_osc") else None}[key]
-    return round(v, 1) if v is not None else None
-
-
-def technique_focus(runs, today):
-    """Kies de 1–2 punten met de meeste winst en check of het lukte in de laatste run."""
-    recent = [r for r in runs if (today - dt.date.fromisoformat(r["date"])).days <= 28]
-    if not recent:
-        return None
-    last = recent[-1]
-    base_pool = recent[:-1] or recent
-    items = []
-    for key, t in TECH.items():
-        vals = [v for r in recent if (v := _tech_value(r, key)) is not None]
-        if len(vals) < 2:
-            continue
-        med = statistics.median(vals)
-        rate = _rate(key, med)
-        # Doel: de grens van de volgende betere categorie
-        target = t["edges"][max(0, rate - 1)] if rate >= 1 else None
-        # Vergelijk de laatste run met runs in een vergelijkbaar tempo (±20 s/km): techniek hangt af van tempo
-        lv = _tech_value(last, key)
-        similar = [v for r in base_pool if r is not last and r.get("pace_s_km") and last.get("pace_s_km")
-                   and abs(r["pace_s_km"] - last["pace_s_km"]) <= 20 and (v := _tech_value(r, key)) is not None]
-        base = statistics.median(similar) if len(similar) >= 2 else med
-        delta = round(lv - base, 1) if lv is not None else None
-        better = None
-        if delta is not None:
-            better = delta >= t["step"] if t["higher"] else delta <= -t["step"]
-            worse = delta <= -t["step"] if t["higher"] else delta >= t["step"]
-            better = True if better else (False if worse else None)
-        items.append({"key": key, "label": t["label"], "unit": t["unit"], "median": round(med, 1), "rating": rate,
-                      "rating_name": RATING_NAMES[rate], "target": target, "last": lv,
-                      "last_rating": RATING_NAMES[_rate(key, lv)] if lv is not None else None,
-                      "baseline": round(base, 1), "baseline_similar": len(similar) >= 2, "delta": delta,
-                      "result": better, "cue": t["cue"],
-                      "drill": t["drill"].format(target=round(target) if target and key == "cadence" else "")})
-    order = {"vr": 0, "cadence": 1, "gct": 2, "vo": 3}
-    items.sort(key=lambda x: (-x["rating"], order[x["key"]]))
-    focus = [x for x in items if x["rating"] >= 2][:2]
-    return {"focus": focus, "all": items, "last_run": {"id": last["id"], "name": last["name"], "date": last["date"],
-                                                        "pace": mmss(last.get("pace_s_km"))}}
-
-
-# --------------------------------------------------------------------------- suggestie voor vandaag
-def suggest(runs, daily_by, zones, paces, today, long_days=(4, 5, 6), plan=None):
-    """Eén concrete training voor vandaag (of morgen als je vandaag al gelopen hebt).
-    Met een trainingsplan volgt het voorstel het plan, bijgestuurd op je herstel."""
-    ran_today = any(r["date"] == today.isoformat() for r in runs)
-    day = today + dt.timedelta(days=1) if ran_today else today
-    wd = day.weekday()
-    info = daily_by.get(today.isoformat(), {})
-    readiness, acwr, sleep = info.get("readiness"), info.get("acwr"), info.get("sleep_h")
-    week_start = M.week_start(day)
-    this_week = [r for r in runs if week_start.isoformat() <= r["date"] < day.isoformat()]
-    long_done = any(classify(r) == "lang" for r in this_week)
-    quality = [r for r in this_week if classify(r) in HARD_TYPES]
-    last = runs[-1] if runs else None
-    last_hard = next((r for r in reversed(runs) if is_hard(r)), None)
-    days_since_hard = (day - dt.date.fromisoformat(last_hard["date"])).days if last_hard else 9
-    hard_yesterday = days_since_hard <= 1
-    recent_long = [r["minutes"] for r in runs if (day - dt.date.fromisoformat(r["date"])).days <= 28]
-    longest = max(recent_long) if recent_long else 60
-    z = {i: (zn["from"] or 100, zn["to"]) for i, zn in enumerate(zones)}
-    when = "morgen" if ran_today else "vandaag"
-    why = []
-
-    def hr(i):
-        return [z[i][0], z[i][1]]
-
-    if readiness is not None:
-        why.append(f"Training Readiness {readiness}/100" + (f", slaap {sleep:.1f} u" if sleep else "")
-                   + (" (stand van vandaag)" if ran_today else ""))
-    if last:
-        why.append(f"Laatste run: {TYPE_LABELS[classify(last)].lower()} op {DAYS_NL[dt.date.fromisoformat(last['date']).weekday()]}"
-                   + (" (zwaar)" if is_hard(last) else ""))
-
-    planned = None
-    if plan:
-        import plan as PL
-        planned = PL.planned_for(plan, day.isoformat())
-    if planned:
-        kind, title, steps = planned["kind"], planned["title"], [dict(s) for s in planned["steps"]]
-        hard_plan = kind in PL.QUALITY or kind == "lang"
-        week = next(w for w in (plan["this_week"], plan["next_week"]) if planned in w["days"])
-        slot = PL.free_slot(week, planned)
-        moved = ("" if kind not in PL.QUALITY else f" {planned['title']} schuift door naar {slot['weekday']}." if slot
-                 else f" {planned['title']} vervalt deze week: er is geen dag meer over die niet naast een andere zware training ligt.")
-        if planned.get("moved_from"):
-            why.append(f"Volgens plan (verplaatst van {planned['moved_from']}): {title}.")
-        elif kind != "rust":
-            why.append(f"Volgens je trainingsplan: {title}.")
-        if readiness is not None and readiness < 30 and kind != "rust":
-            kind, title, steps = "rust", "Rustdag (herstel laag)", []
-            why.append(f"Je herstel is laag: {when} rust of hooguit 20–30 min wandelen levert het meeste op." + moved)
-        elif kind == "rust":
-            title = "Rustdag volgens plan"
-            why.append("Vandaag staat er geen training op je plan. Rust hoort bij de opbouw; wil je toch bewegen, "
-                       "wandel dan of loop hooguit 20–30 min heel rustig in Z1–Z2.")
-        elif hard_plan and ((readiness is not None and readiness < 45) or (acwr and acwr > 1.5)
-                            or (hard_yesterday and kind in PL.QUALITY)):
-            reason = ("je had gisteren een zware training" if hard_yesterday and kind in PL.QUALITY
-                      else f"je herstel is matig (Readiness {readiness})" if readiness is not None and readiness < 45
-                      else f"je belasting stijgt snel (ACWR {acwr:.2f})")
-            kind, title = "herstel", "Rustige herstelrun 30 min (Z2)"
-            why.append(f"Aangepast omdat {reason}: kort en rustig in Z2, onderste helft (±{z[1][0] + 5}–{z[1][0] + 17} bpm)." + moved)
-            steps = [{"kind": "run", "secs": 1800, "hr": hr(1), "pace": [paces["E_fast"], paces["E_slow"]],
-                      "label": "Rustig in Z2 (onderste helft)"}]
-        elif kind == "rustig" and readiness is not None and readiness < 45:
-            kind, title = "herstel", "Rustige herstelrun 30 min (Z2)"
-            why.append(f"Je herstel is matig (Readiness {readiness}): de rustige run wordt korter en extra rustig.")
-            steps = [{"kind": "run", "secs": 1800, "hr": hr(1), "pace": [paces["E_fast"], paces["E_slow"]],
-                      "label": "Rustig in Z2 (onderste helft)"}]
-        else:
-            if kind in PL.QUALITY and readiness is not None and readiness < 65:
-                for s in steps:
-                    if s["kind"] == "repeat" and s["n"] > 2:
-                        s["n"] -= 1
-                        title += " (1 herhaling minder)"
-                        why.append("Readiness is matig, dus één herhaling minder dan gepland.")
-                        break
-            why += [w for w in planned.get("why", []) if w]
-
-        def total(st):
-            return sum(s["secs"] if s["kind"] != "repeat" else s["n"] * total(s["steps"]) for s in st)
-
-        secs = total(steps)
-        return {"date": day.isoformat(), "for_today": not ran_today, "weekday": DAYS_NL[wd], "kind": kind, "title": title,
-                "why": why, "steps": steps, "minutes": round(secs / 60), "planned": planned["title"],
-                "est_km": round(PL._km(steps, paces), 1) if secs else 0}
-
-    if readiness is not None and readiness < 30:
-        kind, title = "rust", "Rustdag"
-        why.append(f"Je herstel is laag: {when} rust of hooguit 20–30 min wandelen levert het meeste op. "
-                   f"Ververs morgenochtend; met een nieuwe Readiness kan het advies veranderen." if ran_today else
-                   f"Je herstel is laag: {when} rust of hooguit 20–30 min wandelen levert het meeste op.")
-        steps = []
-    elif (readiness is not None and readiness < 45) or hard_yesterday or (acwr and acwr > 1.5):
-        kind, title = "herstel", "Rustige herstelrun 30 min (Z2)"
-        why.append("Na een zware training of bij matig herstel: kort en rustig in Z2, blijf in de onderste helft "
-                   f"(±{z[1][0] + 5}–{z[1][0] + 17} bpm) en zeker niet in Z3." if hard_yesterday else
-                   f"Je herstel is matig: kort en rustig in Z2, bij voorkeur in de onderste helft (±{z[1][0] + 5}–{z[1][0] + 17} bpm).")
-        steps = [{"kind": "run", "secs": 1800, "hr": hr(1), "pace": [paces["E_fast"], paces["E_slow"]],
-                  "label": "Rustig in Z2 (onderste helft)"}]
-    elif wd in long_days and not long_done and (wd != 4 or (readiness or 60) >= 60):
-        mins = int(min(110, max(60, round(longest * 1.1 / 5) * 5)))
-        kind, title = "lang", f"Lange duurloop {mins} min"
-        why.append(f"Je lange run valt op vrijdag–zondag en is deze week nog niet gedaan. "
-                   f"Max ~10% langer dan je langste run van de laatste 4 weken ({round(longest)} min).")
-        steps = [{"kind": "warmup", "secs": 600, "hr": hr(1), "label": "Inlopen"},
-                 {"kind": "run", "secs": (mins - 10) * 60, "hr": hr(1), "pace": [paces["E_fast"], paces["E_slow"]],
-                  "label": "Rustig in Z2"}]
-    elif len(quality) < 2 and days_since_hard >= 2 and (readiness is None or readiness >= 50) and wd not in (5, 6):
-        last_q = next((classify(r) for r in reversed(runs) if classify(r) in HARD_TYPES), "interval")
-        lighter = readiness is not None and readiness < 65
-        if last_q == "interval":
-            reps, mins = (2, 12) if lighter else (3, 10)
-            kind, title = "drempel", f"Drempeltraining {reps}× {mins} min"
-            why.append("Je laatste kwaliteitstraining was een interval; nu drempel: het meest effectief voor 10 km tot halve marathon.")
-            steps = [{"kind": "warmup", "secs": 900, "hr": hr(1), "label": "Inlopen"},
-                     {"kind": "repeat", "n": reps, "steps": [
-                         {"kind": "interval", "secs": mins * 60, "pace": [paces["T"] - 5, paces["T"] + 5], "hr": hr(3),
-                          "label": "Drempeltempo"},
-                         {"kind": "recovery", "secs": 120, "label": "Dribbelen"}]},
-                     {"kind": "cooldown", "secs": 600, "label": "Uitlopen"}]
-        else:
-            reps = 4 if lighter else 5
-            kind, title = "interval", f"Intervaltraining {reps}× 3 min"
-            why.append("Je laatste kwaliteitstraining was drempel; nu VO2max-intervallen voor je snelheid.")
-            steps = [{"kind": "warmup", "secs": 900, "hr": hr(1), "label": "Inlopen"},
-                     {"kind": "repeat", "n": reps, "steps": [
-                         {"kind": "interval", "secs": 180, "pace": [paces["I"] - 5, paces["I"] + 5], "label": "Interval"},
-                         {"kind": "recovery", "secs": 150, "label": "Dribbelen"}]},
-                     {"kind": "cooldown", "secs": 600, "label": "Uitlopen"}]
-        if lighter:
-            why.append("Readiness is matig, dus iets minder herhalingen dan normaal.")
-    else:
-        kind, title = "rustig", "Rustige duurloop 45 min + versnellingen"
-        reason = ("Deze week staan er al twee kwaliteitstrainingen" if len(quality) >= 2
-                  else "Je laatste zware training is pas net achter de rug" if days_since_hard < 2
-                  else "Bewaar je energie voor de lange run in het weekend" if wd in (5, 6) or (wd == 4 and not long_done)
-                  else "Een rustige dag houdt de opbouw in balans")
-        why.append(reason + ": een rustige run in Z2 met korte versnellingen voor je loopeconomie.")
-        steps = [{"kind": "run", "secs": 2400, "hr": hr(1), "pace": [paces["E_fast"], paces["E_slow"]], "label": "Rustig in Z2"},
-                 {"kind": "repeat", "n": 6, "steps": [{"kind": "interval", "secs": 20, "label": "Versnelling (snel, ontspannen)"},
-                                                      {"kind": "recovery", "secs": 60, "label": "Wandelen/dribbelen"}]},
-                 {"kind": "cooldown", "secs": 300, "label": "Uitlopen"}]
-
-    def total(st):
-        return sum(s["secs"] if s["kind"] != "repeat" else s["n"] * total(s["steps"]) for s in st)
-
-    secs = total(steps)
-    return {"date": day.isoformat(), "for_today": not ran_today, "weekday": DAYS_NL[wd], "kind": kind, "title": title,
-            "why": why, "steps": steps, "minutes": round(secs / 60),
-            "est_km": round(secs / (paces["E_slow"] if kind in ("rustig", "lang", "herstel") else paces["T"] + 30), 1) if secs else 0}
-
-
-# --------------------------------------------------------------------------- naar Garmin
-def to_garmin_workout(sug, name_prefix="Dashboard"):
-    from garminconnect.workout import (CustomHeartRateTarget, PaceTarget, RunningWorkout, WorkoutSegment,
-                                       create_cooldown_step, create_recovery_step, create_repeat_group,
-                                       create_targeted_interval_step, create_warmup_step)
-    order = [0]
-
-    def nxt():
-        order[0] += 1
-        return order[0]
-
-    def build(s):
+def _flat(steps):
+    """Stappen achter elkaar, herhalingen uitgeschreven: (stap, rep-nummer of None, groep)."""
+    out = []
+    for gi, s in enumerate(steps or []):
         if s["kind"] == "repeat":
-            o = nxt()
-            return create_repeat_group(s["n"], [build(c) for c in s["steps"]], o)
-        o = nxt()
-        if s["kind"] == "warmup":
-            return create_warmup_step(s["secs"], o)
-        if s["kind"] == "cooldown":
-            return create_cooldown_step(s["secs"], o)
-        if s["kind"] == "recovery":
-            return create_recovery_step(s["secs"], o)
-        target = None
-        if s.get("pace"):  # tempo-doel (snel = hogere snelheid = bovengrens)
-            target = PaceTarget(lower_limit=round(1000 / max(s["pace"]), 3), upper_limit=round(1000 / min(s["pace"]), 3))
-        elif s.get("hr"):
-            target = CustomHeartRateTarget(lower_limit=min(s["hr"]), upper_limit=max(s["hr"]))
-        if s["kind"] == "run" and s.get("hr"):  # duurlopen sturen op hartslag
-            target = CustomHeartRateTarget(lower_limit=min(s["hr"]), upper_limit=max(s["hr"]))
-        return create_targeted_interval_step(s["secs"], o, target=target)
+            for k in range(s["n"]):
+                out += [(c, k + 1, gi) for c in s["steps"]]
+        else:
+            out.append((s, None, gi))
+    return out
 
-    steps = [build(s) for s in sug["steps"]]
-    total = sum(s["secs"] if s["kind"] != "repeat" else s["n"] * sum(c["secs"] for c in s["steps"]) for s in sug["steps"])
-    return RunningWorkout(
-        workoutName=f"{name_prefix}: {sug['title']}"[:80], estimatedDurationInSecs=int(total),
-        description=" ".join(sug["why"])[:500],
-        workoutSegments=[WorkoutSegment(segmentOrder=1, sportType={"sportTypeId": 1, "sportTypeKey": "running", "displayOrder": 1},
-                                        workoutSteps=steps)])
+
+def coach_check(r, cw):
+    """Vergelijk een run met de Coach-training van die dag: per stap gemiddelde hartslag/tempo en tijd binnen het doel.
+
+    De stappen worden op de tijdlijn van de run gelegd (tijd- of afstandsstappen achter elkaar); dat klopt zolang je
+    de training op je horloge volgde. Herhalingen worden per soort stap samengevat."""
+    st = store.streams(r["id"])
+    tm, hr, dist = st.get("time") or [], st.get("heartrate") or [], st.get("distance") or []
+    n = min(len(tm), len(dist)) if dist else len(tm)
+    if not cw or not cw.get("steps") or n < 60:
+        return None
+    steps = cw["steps"]
+    if cw.get("derived") and len(steps) == 1:  # duur van die dag onbekend: de hele run telt
+        steps = [{k: v for k, v in steps[0].items() if k != "secs"}]
+    flat, i0, rows = _flat(steps), 0, []
+    for s, rep, gi in flat:
+        if i0 >= n - 1:
+            rows.append({"s": s, "rep": rep, "g": gi, "missing": True})
+            continue
+        if s.get("secs"):
+            end_t = tm[i0] + s["secs"]
+            i1 = next((i for i in range(i0, n) if tm[i] >= end_t), n - 1)
+        elif s.get("meters") and dist:
+            end_d = (dist[i0] or 0) + s["meters"]
+            i1 = next((i for i in range(i0, n) if (dist[i] or 0) >= end_d), n - 1)
+        else:  # tot de lap-knop: onbekend, neem de rest
+            i1 = n - 1
+        hs = [hr[i] for i in range(i0, min(i1, len(hr))) if hr[i]]
+        secs = (tm[i1] or 0) - (tm[i0] or 0)
+        meters = ((dist[i1] or 0) - (dist[i0] or 0)) if dist else None
+        row = {"s": s, "rep": rep, "g": gi, "secs": secs, "hr": statistics.mean(hs) if hs else None,
+               "pace": secs / meters * 1000 if meters and meters > 50 else None}
+        if s.get("hr") and hs:
+            lo, hi = s["hr"]
+            row["in"] = sum(1 for h in hs if lo <= h <= hi) / len(hs) * 100
+            row["above"] = sum(1 for h in hs if h > hi) / len(hs) * 100
+        elif s.get("pace") and row["pace"]:
+            slow, fast = s["pace"]
+            row["in"] = 100.0 if fast - 3 <= row["pace"] <= slow + 3 else 0.0
+            row["above"] = 100.0 if row["pace"] < fast - 3 else 0.0
+        rows.append(row)
+        i0 = i1
+    # Samenvatten: losse stappen apart, herhalingen per (groep, soort stap)
+    groups = {}
+    for x in rows:
+        key = (x["g"], x["s"]["kind"]) if x["rep"] else (x["g"], id(x))
+        groups.setdefault(key, []).append(x)
+    out = []
+    for xs in groups.values():
+        s, got = xs[0]["s"], [x for x in xs if not x.get("missing")]
+        tgt = (f"{s['hr'][0]}–{s['hr'][1]} bpm" if s.get("hr") else
+               f"{mmss(s['pace'][1])}–{mmss(s['pace'][0])}/km" if s.get("pace") else "vrij")
+        dur = (f"{round(s['secs'] / 60)} min" if s.get("secs", 0) >= 60 else f"{s['secs']} s") if s.get("secs") else \
+              (f"{s['meters'] / 1000:g} km".replace(".", ",") if s.get("meters") else "")
+        avg = lambda k: statistics.mean(x[k] for x in got if x.get(k) is not None) if any(x.get(k) is not None for x in got) else None
+        a_hr, a_pace, a_in, a_above = avg("hr"), avg("pace"), avg("in"), avg("above")
+        out.append({"label": STEP_NL.get(s["kind"], "Lopen") if not (len(rows) == 1 and s["kind"] == "interval") else "Lopen",
+                    "reps": len(xs) if xs[0]["rep"] else None, "done": len(got), "dur": dur, "target": tgt,
+                    "hr": round(a_hr) if a_hr else None, "pace": mmss(a_pace) if a_pace else None,
+                    "in_pct": round(a_in) if a_in is not None else None, "above_pct": round(a_above) if a_above is not None else None,
+                    "main": s["kind"] in ("interval", "run"), "kind": s["kind"]})
+    planned = sum(x["s"].get("secs") or 0 for x in rows)
+    derived = cw.get("derived")  # doel overgenomen van dezelfde Coach-training op een andere dag: duur is niet bekend
+    return {"title": cw.get("title"), "desc": cw.get("desc"), "steps": out, "derived": derived,
+            "planned_min": round(planned / 60) if planned and not derived else None, "done_min": round(r["minutes"])}
+
+
+def coach_tips(cc, tip):
+    """Tips bij de vergelijking met de Coach-training."""
+    main = [s for s in cc["steps"] if s["main"] and s["in_pct"] is not None]
+    if cc.get("planned_min") and cc["done_min"] < 0.8 * cc["planned_min"]:
+        tip("neutral", f"Korter dan gepland: {cc['done_min']} van {cc['planned_min']} min. De vergelijking per stap is daardoor minder precies.")
+    for s in main:
+        what = f"{s['label'].lower()}{f' ({s['reps']}×)' if s['reps'] else ''}"
+        if s["in_pct"] >= 75:
+            tip("good", f"Coach-doel gehaald bij {what}: {s['in_pct']}% van de tijd binnen {s['target']}"
+                        f"{f' (gem. {s['hr']} bpm)' if s['hr'] else ''}.")
+        elif (s["above_pct"] or 0) >= 30:
+            tip("warn", f"Te hard bij {what}: {s['above_pct']}% boven {s['target']}"
+                        f"{f' (gem. {s['hr']} bpm)' if s['hr'] else ''}. De Coach rekent op deze intensiteit; harder lopen "
+                        f"maakt je vermoeider zonder extra winst.")
+        else:
+            tip("neutral", f"Bij {what} {s['in_pct']}% binnen het doel ({s['target']}). Iets strakker op het doel sturen.")

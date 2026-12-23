@@ -7,8 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 :root{
   --bg:#f4f5f7;--bg2:#eceef2;--card:#ffffff;--text:#14171c;--muted:#6b7280;--faint:#9ca3af;--line:#e6e8ec;--chip:#f1f3f6;
@@ -131,7 +129,21 @@ main{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
 .tiles[data-n="4"]{grid-template-columns:repeat(4,1fr)}
 .tiles[data-n="5"]{grid-template-columns:repeat(5,1fr)}
 .tiles[data-n="6"]{grid-template-columns:repeat(6,1fr)}
+.tiles[data-n="7"]{grid-template-columns:repeat(4,1fr)}
+.startpick{gap:6px;padding-top:0;padding-bottom:0}.startpick span{font-size:12.5px;color:var(--muted);font-weight:600}
+.startpick input{border:0;background:transparent;color:inherit;font:inherit;padding:7px 0;width:auto}
+.coachsteps{display:grid;gap:6px;margin:10px 0}
+.cstep{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg2);font-size:13.5px}
+.cstep .t{font-weight:700;font-variant-numeric:tabular-nums}.cstep .tg{color:var(--muted);font-size:12.5px;text-align:right}
+.cstep.rep{grid-template-columns:1fr;gap:6px}
+.upc{display:grid;gap:4px;margin-top:6px}
+.upc>div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.upc .muted{font-size:12.5px}
+.phasebar2{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 4px}
+.phasebar2>div{position:relative}.phasebar2>div.now{outline:2px solid var(--text);outline-offset:1px;border-radius:3px}
+.cctable td,.cctable th{white-space:nowrap}
 @media (max-width:1180px){ .tiles[data-n="5"],.tiles[data-n="6"]{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:900px){ .tiles[data-n="7"]{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:900px){ .tiles[data-n="4"]{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:600px){
   .tiles[data-n]{grid-template-columns:repeat(2,1fr)}
@@ -496,7 +508,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div style="min-width:0"><h1>Prestatiedashboard</h1><div class="sub" id="sub">Laden…</div></div>
     </div>
     <div class="ctrl">
-      <select class="btn" id="period" title="Periode"><option value="8">8 weken</option><option value="12">12 weken</option><option value="26">26 weken</option><option value="52">52 weken</option></select>
+      <label class="btn startpick" title="Prestaties, Training en Zones tonen alles vanaf deze datum (Herstel en Activiteiten niet)"><span>Vanaf</span><input type="date" id="startDate"></label>
       <button class="btn icon" id="cloudCfg" title="GitHub-instellingen" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
       <button class="btn icon" id="theme" title="Licht/donker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
       <button class="btn primary" id="sync"><svg id="syncIc" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 01-15.5 6.2M3 12A9 9 0 0118.5 5.8"/><path d="M21 4v5h-5M3 20v-5h5"/></svg><span class="lbl">Synchroniseren</span></button>
@@ -508,53 +520,25 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <main>
   <div id="banner" style="margin-bottom:16px"></div>
 
-  <!-- TRAININGSPLAN -->
-  <section class="view" data-view="plan">
-    <div class="grid g2">
-      <div class="card" id="planGoal"></div>
-      <div class="card" id="planDays"></div>
-    </div>
-    <div class="card" id="planTimeline" style="display:none"></div>
-    <div class="card" id="planBalance" style="display:none"></div>
-    <div class="card" id="planThis"></div>
-    <div class="card" id="planNext"></div>
-    <div class="card" id="planReviews" style="display:none"></div>
-  </section>
-
   <!-- OVERZICHT -->
   <section class="view" data-view="overzicht">
-    <div class="hero" id="hero"><div class="skeleton" style="min-height:180px;opacity:.3"></div></div>
     <div class="grid tiles" id="tiles"></div>
     <div class="grid g2">
-      <div class="card" id="sugCard"></div>
+      <div class="card" id="coachCard"></div>
       <div class="card" id="recCard"></div>
     </div>
     <div class="card" id="lastCard"></div>
-    <div class="section-title">Meer</div>
-    <div class="morelist">
-      <details class="more" data-k="route"><summary><b>Looproute</b><span class="hint" id="hint-route"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="card" id="routeCard"></div>
-      </details>
-      <details class="more" data-k="insights"><summary><b>Inzichten</b><span class="hint" id="hint-insights"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="card"><div class="row between"><div><h3>Inzichten</h3><p class="cap">Automatisch uit je data, per categorie</p></div><div class="chips" id="insChips"></div></div><div class="ins" id="insights"></div></div>
-      </details>
-      <details class="more" data-k="week"><summary><b>Deze week</b><span class="hint" id="hint-week"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="card" id="thisWeek"></div>
-      </details>
-      <details class="more" data-k="focus"><summary><b>Focus techniek</b><span class="hint" id="hint-focus"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="card" id="focusMini"></div>
-      </details>
-    </div>
+    <div class="card"><div class="row between"><div><h3>Inzichten</h3><p class="cap" id="insCap">Automatisch uit je data, vanaf de startdatum</p></div><div class="chips" id="insChips"></div></div><div class="ins" id="insights"></div></div>
   </section>
 
   <!-- PRESTATIES -->
   <section class="view" data-view="prestaties">
-    <div class="card"><h3>Prestatieniveau en projectie</h3><p class="cap">VDOT per week (◆ = maximale inspanning, ● = schatting uit hartslag), trend en 12 weken vooruit met onzekerheidsband. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
+    <div class="card"><h3>Prestatieniveau en projectie</h3><p class="cap">VDOT per week sinds de startdatum (◆ = maximale inspanning, ● = schatting uit hartslag), trend en 12 weken vooruit met onzekerheidsband. Garmin VO2max ter vergelijking.</p><div class="chart" style="height:320px"><canvas id="cVdot"></canvas></div></div>
     <div class="card"><div class="row between"><div><h3>Voorspelde wedstrijdtijden</h3><p class="cap" id="predCap"></p></div></div><div class="tablewrap"><table id="predTable"></table></div></div>
     <div class="card" id="hrPaceCard"><div class="row between"><div><h3 id="hrPaceTitle">Tempo bij vaste hartslag</h3><p class="cap" id="hrPaceCap"></p></div><span class="badge" id="hrPaceBadge"></span></div>
       <div class="chart" style="height:260px"><canvas id="cHrPace"></canvas></div></div>
     <div class="grid g2">
-      <div class="card"><h3>Beste prestaties</h3><p class="cap">Snelste stukken uit je runs, laatste 90 dagen</p><div class="tablewrap"><table id="best"></table></div></div>
+      <div class="card"><h3>Beste prestaties</h3><p class="cap" id="bestCap">Snelste stukken uit je runs sinds de startdatum</p><div class="tablewrap"><table id="best"></table></div></div>
       <div class="card"><h3>Garmin-fysiologie</h3><p class="cap">Lactaatdrempel en scores die je horloge berekent</p><div id="garminPhys"></div></div>
     </div>
   </section>
@@ -595,35 +579,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="card"><h3>Hartslagherstel na inspanning</h3><p class="cap">Daling in slagen binnen 60 s na je hardste stuk (hoger = fitter)</p><div class="chart sm"><canvas id="cHrr"></canvas></div></div>
   </section>
 
-  <!-- TECHNIEK -->
-  <section class="view" data-view="techniek">
-    <div class="card" id="focusCard"></div>
-    <div class="grid tiles" id="techTiles"></div>
-    <div class="card"><h3>Wat is goed?</h3><p class="cap">Garmin-categorieën op basis van percentielen van alle Garmin-hardlopers. Jouw waarde is de mediaan van de laatste week met data.</p><div class="tablewrap"><table id="techRef"></table></div>
-      <p class="cap" style="margin:12px 0 0">Let op: cadans, grondcontact en oscillatie hangen sterk af van je tempo. Op rustige runs zijn ze vanzelf "slechter" dan bij tempowerk, dus vergelijk jezelf vooral met jezelf bij hetzelfde tempo. Paslengte hangt af van je lengte en tempo, en vermogen/efficiëntie van je gewicht en horloge: daarvoor bestaat geen algemene norm, alleen je eigen trend.</p></div>
-    <div class="grid g2">
-      <div class="card"><h3>Cadans &amp; paslengte</h3><p class="cap">Mediaan per week. Achtergrondkleur = Garmin-categorie voor cadans</p><div class="chart"><canvas id="cCad"></canvas></div></div>
-      <div class="card"><h3>Verticale oscillatie &amp; ratio</h3><p class="cap">Minder op-en-neer per meter vooruit = zuiniger lopen. Achtergrond = categorie voor oscillatie</p><div class="chart"><canvas id="cVo"></canvas></div></div>
-    </div>
-    <div class="grid g2">
-      <div class="card"><h3>Grondcontact</h3><p class="cap">Tijd (ms) en aandeel van de pas (%). Achtergrond = categorie voor grondcontacttijd</p><div class="chart"><canvas id="cGct"></canvas></div></div>
-      <div class="card"><h3>Vermogen &amp; efficiëntie</h3><p class="cap">Loopvermogen (W) en snelheid per watt (m/min per W)</p><div class="chart"><canvas id="cPow"></canvas></div></div>
-    </div>
-    <div class="card"><h3>Aerobe fitheid: tempo bij hartslag <span id="hrRef"></span></h3><p class="cap">Sneller bij dezelfde hartslag = fitter. Balken: ontkoppeling op lange runs (lager is beter)</p><div class="chart"><canvas id="cPace"></canvas></div></div>
-  </section>
-
   <!-- ZONES -->
   <section class="view" data-view="zones">
     <div class="grid tiles" id="zTiles"></div>
     <div id="zNote"></div>
-    <div id="watchZones"></div>
     <div class="grid g2">
-      <div class="card"><h3>Drempeltempo door de tijd</h3><p class="cap">Garmin (lactaatdrempel) en het model (uit je VDOT) bewegen allebei mee met je conditie.</p><div class="chart"><canvas id="cThr"></canvas></div></div>
+      <div class="card"><h3>Drempeltempo sinds de startdatum</h3><p class="cap">Garmin (lactaatdrempel) en het model (uit je VDOT) bewegen allebei mee met je conditie.</p><div class="chart"><canvas id="cThr"></canvas></div></div>
       <div class="card"><h3>Trainingstempo's (Daniels)</h3><p class="cap" id="dCap"></p><div class="tablewrap"><table id="dTable"></table></div></div>
     </div>
     <div class="grid g2">
       <div class="card"><div class="row between"><div><h3>Tempozones</h3><p class="cap" id="pzCap"></p></div><div class="seg" id="pzSeg"><button data-s="model" class="on">Model</button><button data-s="garmin">Garmin</button></div></div><div class="tablewrap"><table id="pzTable"></table></div></div>
-      <div class="card"><div class="row between"><div><h3>Hartslagzones</h3></div><div class="seg" id="hzSeg"><button data-s="model">Model</button><button data-s="garmin">Garmin</button></div></div><p class="cap" id="hzCap"></p><div class="tablewrap"><table id="hzTable"></table></div></div>
+      <div class="card"><h3>Hartslagzones (Garmin)</h3><p class="cap" id="hzCap"></p><div class="tablewrap"><table id="hzTable"></table></div></div>
     </div>
   </section>
 
@@ -673,16 +639,14 @@ let D = null, charts = {}, kmTimer = null, insCat = "alle", zoneMode = "hr", ins
 
 const ICONS = {
   overzicht:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
-  plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3"/>',
   prestaties:'<path d="M3 17l5-6 4 4 8-10"/><path d="M14 5h6v6"/>',
   training:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   herstel:'<path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 000-7.8z"/>',
-  techniek:'<circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 3 2v4M10 15l1-5 4 3 3-1M6 12l3-3 3 1"/>',
   zones:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 6a6 6 0 100 12 6 6 0 000-12z"/><circle cx="12" cy="12" r="2"/>',
   activiteiten:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   kracht:'<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
 };
-const TAB_NAMES = {overzicht:"Overzicht", plan:"Trainingsplan", prestaties:"Prestaties", training:"Training", herstel:"Herstel", kracht:"Kracht & yoga", techniek:"Techniek", zones:"Zones", activiteiten:"Activiteiten"};
+const TAB_NAMES = {overzicht:"Overzicht", prestaties:"Prestaties", training:"Training", herstel:"Herstel", zones:"Zones", kracht:"Kracht & yoga", activiteiten:"Activiteiten"};
 const svgI = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const INS_IC = {good:'<path d="M20 6L9 17l-5-5"/>', warn:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>', neutral:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>', info:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/>'};
 
@@ -734,11 +698,7 @@ async function staticApi(path, body){
   if (body === undefined){
     const u = new URL(path, location.origin);
     if (u.pathname.endsWith("/api/dashboard")){
-      const w = META.periods.includes(+u.searchParams.get("weeks")) ? u.searchParams.get("weeks") : "12";
-      const src = store.get("hr_zones", "");
-      let p;
-      try { p = structuredClone(await sget(src ? `dash-${w}-${src}.enc` : `dash-${w}.enc`)); }
-      catch { p = structuredClone(await sget(`dash-${w}.enc`)); }  // oudere build zonder varianten
+      const p = structuredClone(await sget("dash.enc"));
       if (u.searchParams.get("km") != null){
         const sc = await sget("scenarios.enc"), k = String(Math.max(0, Math.min(100, Math.round(+u.searchParams.get("km")/5)*5)));
         if (sc[k]) p.training.scenario = sc[k];
@@ -771,8 +731,7 @@ async function dispatchAction(action, args){
   trackRun(action, args, token, new Date(Date.now() - 15000), 0);
   return {queued:true};
 }
-const ACTION_NL = {sync:"synchroniseren", goal:"doel opslaan", settings:"instelling opslaan", push_workout:"training naar Garmin", save_workout:"training aanpassen",
-                   unpush_workout:"training van Garmin halen", garmin_zones:"zones naar Garmin"};
+const ACTION_NL = {sync:"synchroniseren", settings:"instelling opslaan"};
 async function trackRun(action, args, token, since, retries){
   busy = ACTION_NL[action] || action;
   const h = {Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json"};
@@ -820,7 +779,7 @@ function openCloudCfg(msg=""){
   const bg = document.createElement("div"); bg.className = "modal-bg";
   bg.innerHTML = `<div class="modal"><h3 style="margin:0">GitHub-koppeling</h3>
     ${msg?`<div class="banner laag">${esc(msg)}</div>`:""}
-    <p class="cap" style="margin:0">Met een GitHub-token kun je vanaf dit apparaat synchroniseren, je doel wijzigen en trainingen of zones naar je Garmin sturen.
+    <p class="cap" style="margin:0">Met een GitHub-token kun je vanaf dit apparaat synchroniseren en Kracht &amp; yoga-sessies opslaan.
       Maak een <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> met alleen toegang tot <b>${esc(META.repo)}</b> en de permissie <b>Actions: Read and write</b>.
       De token wordt alleen op dit apparaat bewaard.</p>
     <p class="cap" style="margin:0" id="sharedTok"></p>
@@ -854,7 +813,7 @@ async function unlock(){
   await unlockMeta();
   const saved = store.get("hs_key", "");
   if (saved){
-    try { CK = await crypto.subtle.importKey("raw", b64(saved), "AES-GCM", true, ["decrypt"]); await sget("dash-12.enc"); return; }
+    try { CK = await crypto.subtle.importKey("raw", b64(saved), "AES-GCM", true, ["decrypt"]); await sget("dash.enc"); return; }
     catch { CK = null; DCACHE = {}; }
   }
   return new Promise(resolve => {
@@ -869,7 +828,7 @@ async function unlock(){
       e.preventDefault(); el.querySelector("#pwMsg").textContent = "Ontsleutelen…";
       try {
         const k = await deriveKey(el.querySelector("#pw").value);
-        DCACHE["dash-12.enc"] = await decryptFile("dash-12.enc", k); CK = k;
+        DCACHE["dash.enc"] = await decryptFile("dash.enc", k); CK = k;
         if (el.querySelector("#rem").checked) store.set("hs_key", toB64(await crypto.subtle.exportKey("raw", k)));
         el.remove(); resolve();
       } catch (err) {
@@ -929,7 +888,7 @@ const needGarmin = what => `<div class="empty">${what} komt direct uit Garmin Co
 const TIP_IC = {good:'<path d="M20 6L9 17l-5-5"/>', warn:'<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>', neutral:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 function zoneBar(pcts, rows){
   if (!pcts) return "";
-  const names = rows || D.zones.hr_zones_by?.model || D.zones.hr_zones_by?.[D.zones.hr_active] || [];  // analyse = model-zones
+  const names = rows || D.zones.hr_zones || [];  // Garmin-zones
   return `<div class="zbar">${pcts.map((p,i)=>p?`<span title="Z${i+1}: ${p}%" style="width:${p}%;background:${css(ZCOL[i])}"></span>`:"").join("")}</div>
     <div class="zlegend">${pcts.map((p,i)=>`<span><i style="background:${css(ZCOL[i])}"></i>Z${i+1} ${p}%${names[i]?.from||names[i]?.to?` <span style="opacity:.7">(${names[i].from?names[i].from+"–":"≤"}${names[i].to})</span>`:""}</span>`).join("")}</div>`;
 }
@@ -953,93 +912,40 @@ function sessionBlock(a, full){
     ${ctxChips(a.context, a)}
     ${tipList(tips)}`;
 }
-function stepRow(st){
-  if (st.kind==="repeat") return `<div class="step rep"><div class="muted" style="font-size:12px;font-weight:600">${st.n}× herhalen</div><div class="inner">${st.steps.map(stepRow).join("")}</div></div>`;
-  const tgt = [st.hr?`${st.hr[0]}–${st.hr[1]} bpm`:null, st.pace_txt?`${st.pace_txt}/km`:null].filter(Boolean).join(" · ");
-  const lbl = st.label || {warmup:"Inlopen", cooldown:"Uitlopen", recovery:"Herstel", interval:"Blok", run:"Lopen"}[st.kind];
-  return `<div class="step"><span class="t">${st.secs>=60?Math.round(st.secs/60)+" min":st.secs+" s"}</span><span>${esc(lbl)}</span><span class="tg">${tgt}</span></div>`;
+// ---- Garmin Run Coach
+const COACH_STEP = {warmup:"Inlopen", cooldown:"Uitlopen", interval:"Blok", recovery:"Herstel", rest:"Rust", run:"Lopen"};
+const dur = s => s.secs ? (s.secs>=60 ? `${Math.round(s.secs/60)} min` : `${s.secs} s`) : s.meters ? `${fmt(s.meters/1000, s.meters%1000?1:0)} km` : "";
+const tgt = s => s.hr ? `${s.hr[0]}–${s.hr[1]} bpm` : s.pace ? `${mmss(s.pace[1])}–${mmss(s.pace[0])}/km` : "";
+function coachStep(st, single){
+  if (st.kind==="repeat") return `<div class="cstep rep"><div class="muted" style="font-size:12px;font-weight:600">${st.n}× herhalen</div>${st.steps.map(s=>coachStep(s)).join("")}</div>`;
+  return `<div class="cstep"><span class="t">${dur(st)}</span><span>${single && st.kind==="interval" ? "Lopen" : COACH_STEP[st.kind]||"Lopen"}</span><span class="tg">${tgt(st)}</span></div>`;
 }
-// ---- dagvoorstel handmatig aanpassen (duur, herhalingen, doeltempo/-hartslag)
-const parseMS = v => { v = String(v).trim().replace(",", ":").replace(".", ":"); const m = v.match(/^(\d+)(?::(\d{1,2}))?$/); return m ? (+m[1])*60 + (+(m[2]||0)) : null; };
-const fmtMS = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
-const stepSecs = st => st.reduce((a,x)=>a + (x.kind==="repeat" ? x.n*stepSecs(x.steps) : x.secs), 0);
-function stepEdit(st, path){
-  if (st.kind==="repeat") return `<div class="step rep"><div class="sedit"><span class="lb">Herhalingen</span>
-      <label><input data-p="${path}" data-f="n" value="${st.n}" inputmode="numeric">×</label></div>
-    <div class="inner">${st.steps.map((c,i)=>stepEdit(c, `${path}.${i}`)).join("")}</div></div>`;
-  const lbl = st.label || {warmup:"Inlopen", cooldown:"Uitlopen", recovery:"Herstel", interval:"Blok", run:"Lopen"}[st.kind];
-  const inp = (f, v, mode="text") => `<input data-p="${path}" data-f="${f}" value="${v}" inputmode="${mode}">`;
-  return `<div class="step" style="grid-template-columns:1fr"><div class="sedit"><span class="lb">${esc(lbl)}</span>
-    <label>duur ${inp("secs", fmtMS(st.secs))}</label>
-    ${st.pace?`<label>tempo ${inp("pace0", fmtMS(Math.min(...st.pace)))}–${inp("pace1", fmtMS(Math.max(...st.pace)))}/km</label>`:""}
-    ${st.hr?`<label>hartslag ${inp("hr0", Math.min(...st.hr), "numeric")}–${inp("hr1", Math.max(...st.hr), "numeric")}</label>`:""}</div></div>`;
+const coachSteps = steps => steps?.length ? `<div class="coachsteps">${steps.map(s=>coachStep(s, steps.length===1)).join("")}</div>` : "";
+const coachSummary = w => w.rest ? "Rust" : `${esc(w.title||"Training")}${w.secs?` · ${Math.round(w.secs/60)} min`:""}`;
+function coachTable(cc){
+  if (!cc) return "";
+  const pctBadge = s => s.in_pct==null ? `<span class="muted">–</span>` : `<span class="badge ${s.in_pct>=75?"green":(s.above_pct||0)>=30?"red":"orange"}">${s.in_pct}% binnen</span>`;
+  return `<div class="tablewrap"><table class="cctable"><thead><tr><th>Stap</th><th>Doel</th><th>Gelopen</th><th></th></tr></thead><tbody>${cc.steps.map(s=>`<tr>
+      <td><b>${s.reps?`${s.reps}× `:""}${esc(s.label)}</b><span class="r">${esc(s.dur)}${s.reps && s.done<s.reps?` · ${s.done} gedaan`:""}</span></td>
+      <td class="tnum">${esc(s.target)}</td>
+      <td class="tnum">${s.hr?`${s.hr} bpm`:"–"}${s.pace?`<span class="r">${s.pace}/km</span>`:""}</td><td>${pctBadge(s)}</td></tr>`).join("")}</tbody></table></div>
+    ${cc.derived?`<p class="cap" style="margin:8px 0 0">Garmin bewaart geplande trainingen niet nadat de dag voorbij is. Dit doel komt van dezelfde Coach-training op ${dayLabel(cc.derived).split(" · ")[0]}.</p>`
+      : cc.planned_min?`<p class="cap" style="margin:8px 0 0">Gepland ${cc.planned_min} min, gelopen ${cc.done_min} min. De stappen zijn op de tijdlijn van je run gelegd; dat klopt als je de training op je horloge volgde.</p>`:""}`;
 }
-function editSuggestion(sg){
-  const steps = structuredClone(sg.steps);
-  const at = p => p.split(".").reduce((o,i,k)=> k ? o.steps[+i] : o[+i], steps);
-  const box = $("#sugEdit");
-  ["#pushBtn", "#unpushBtn"].forEach(id => $(id) && ($(id).style.display = "none"));  // tijdens bewerken alleen via de knoppen hieronder
-  box.innerHTML = `<p class="cap" style="margin:0 0 4px">Duur als minuten:seconden (bijv. 5:00 of 0:45), tempo per km. Pas aan wat je wilt en sla op.</p>
-    <div class="steps">${steps.map((st,i)=>stepEdit(st, String(i))).join("")}</div>
-    <div class="muted" id="sugEditTot" style="font-size:12.5px"></div>
-    <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">
-      ${sg.garmin_linked?`<button class="btn primary" id="sugEditPush">Opslaan en op mijn Garmin zetten</button>`:""}
-      <button class="btn" id="sugEditSave">Alleen opslaan</button><button class="btn" id="sugEditCancel">Annuleren</button>
-      <span class="muted" id="sugEditMsg" style="font-size:12.5px"></span></div>`;
-  const tot = () => $("#sugEditTot").textContent = `Totaal ${Math.round(stepSecs(steps)/60)} min`;
-  box.querySelectorAll("input").forEach(el => el.oninput = () => {
-    const st = at(el.dataset.p), f = el.dataset.f, v = el.value;
-    let ok = true;
-    if (f==="n"){ const n = parseInt(v); ok = n>=1 && n<=30; if (ok) st.n = n; }
-    else if (f==="secs"){ const x = parseMS(v); ok = x!=null && x>=10; if (ok) st.secs = x; }
-    else if (f.startsWith("pace")){ const x = parseMS(v); ok = x!=null && x>=120 && x<=900; if (ok) st.pace[+f.slice(-1)] = x; }
-    else { const x = parseInt(v); ok = x>=60 && x<=220; if (ok) st.hr[+f.slice(-1)] = x; }
-    el.classList.toggle("bad", !ok); tot();
-  });
-  tot();
-  const go = async push => {
-    if (box.querySelector("input.bad")) { $("#sugEditMsg").textContent = "Controleer de rood omrande velden."; return; }
-    if (push && !confirm(`De aangepaste training op ${sg.weekday} ${sg.date} in je Garmin-agenda zetten?`)) return;
-    $("#sugEditMsg").textContent = "Bezig…";
-    try {
-      const r = await api(push ? "/api/push_workout" : "/api/save_workout", {date:sg.date, base:sg.base_title||sg.title, steps});
-      if (r && r.queued) $("#sugEditMsg").textContent = "Wordt via GitHub opgeslagen (1–2 min)."; else await load();
-    } catch(e){ $("#sugEditMsg").textContent = e.message; }
-  };
-  $("#sugEditSave").onclick = () => go(false);
-  $("#sugEditPush") && ($("#sugEditPush").onclick = () => go(true));
-  $("#sugEditCancel").onclick = () => renderSuggestion();
-}
-function renderSuggestion(){
-  const sg = D.overview.suggestion;
-  if (!sg){ $("#sugCard").innerHTML = `<h3>Training</h3><div class="empty">Nog geen suggestie: te weinig data.</div>`; return; }
-  const when = sg.for_today ? "Vandaag" : `Morgen (${sg.weekday})`;
-  const pushBtn = !sg.steps.length ? "" : !sg.garmin_linked ? `<span class="muted" style="font-size:12px">Koppel Garmin om hem op je horloge te zetten</span>`
-    : sg.pushed ? `<span class="badge green">✓ Staat op je Garmin</span> <button class="btn" id="unpushBtn">Verwijderen</button>`
-    : `<button class="btn primary" id="pushBtn">${svgI('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>').replace("<svg","<svg width=\"15\" height=\"15\"")}Zet op mijn Garmin</button>`;
-  $("#sugCard").innerHTML = `<div class="sug-head"><div><div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">${when}</div>
-      <div class="sug-title">${esc(sg.title)}</div>${sg.minutes?`<div class="muted">${sg.minutes} min · ±${fmt(sg.est_km,1)} km</div>`:""}</div></div>
-    <div id="sugEdit">${sg.steps.length?`<div class="steps">${sg.steps.map(stepRow).join("")}</div>`:""}
-    ${sg.steps.length?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="sugEditBtn">${svgI('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>').replace("<svg","<svg width=\"14\" height=\"14\"")}Aanpassen</button>
-      ${sg.custom?`<span class="muted" style="font-size:12.5px">Aangepast door jou · voorstel was "${esc(sg.base_title)}"</span><button class="btn" id="sugReset">Terug naar voorstel</button>`:""}</div>`:""}</div>
-    <ul class="tiplist">${sg.why.map(w=>`<li class="neutral"><span class="dot">${svgI(TIP_IC.neutral)}</span><span>${esc(w)}</span></li>`).join("")}</ul>
-    ${sg.pushed_other?`<p class="cap" style="margin:10px 0 0">Er staat al een andere dashboardtraining op je Garmin voor deze dag ("${esc(sg.pushed_other)}"); die wordt vervangen.</p>`:""}
-    <div class="row" style="margin-top:14px">${pushBtn}<span class="muted" id="pushMsg" style="font-size:12.5px"></span></div>`;
-  $("#sugEditBtn") && ($("#sugEditBtn").onclick = () => editSuggestion(sg));
-  $("#sugReset") && ($("#sugReset").onclick = async () => {
-    if (!confirm("Je aanpassingen weggooien en terug naar het voorstel?")) return;
-    try { const r = await api("/api/save_workout", {date:sg.date, steps:null}); if (r && r.queued) $("#pushMsg").textContent = "Wordt via GitHub teruggezet (1–2 min)."; else await load(); }
-    catch(e){ $("#pushMsg").textContent = e.message; }
-  });
-  $("#pushBtn") && ($("#pushBtn").onclick = async () => {
-    if (!confirm(`"${sg.title}" op ${sg.weekday} ${sg.date} in je Garmin-agenda zetten? Hij synchroniseert dan naar je horloge.`)) return;
-    $("#pushBtn").disabled = true; $("#pushMsg").textContent = "Bezig…";
-    try { await api("/api/push_workout", {date:sg.date}); await load(); } catch(e){ $("#pushMsg").textContent = e.message; $("#pushBtn").disabled = false; }
-  });
-  $("#unpushBtn") && ($("#unpushBtn").onclick = async () => {
-    if (!confirm("Deze training weer van je Garmin verwijderen?")) return;
-    try { await api("/api/unpush_workout", {date:sg.date}); await load(); } catch(e){ $("#pushMsg").textContent = e.message; }
-  });
+function renderCoach(){
+  const C = D.overview.coach;
+  if (!C){ $("#coachCard").innerHTML = `<h3>Garmin Run Coach</h3><div class="empty">${D.garmin_linked?"Geen actief Run Coach-plan gevonden in Garmin Connect.":"Koppel Garmin om je Run Coach-trainingen te zien."}</div>`; return; }
+  const T = C.today, up = C.upcoming.filter(u => u.date > D.today);
+  const PCOL = {BASE:"--blue", BUILD:"--green", PEAK:"--orange", TAPER:"--purple", TARGET_EVENT_DAY:"--accent"};
+  const total = C.phases.reduce((a,p)=>a + (new Date(p.end) - new Date(p.start))/864e5 + 1, 0) || 1;
+  $("#coachCard").innerHTML = `<div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">Garmin Run Coach · week ${C.week} van ${C.weeks} · ${esc(C.phase||"")}${C.phase_end?` tot ${dayLabel(C.phase_end).split(" · ")[0]}`:""}</div>
+    <div class="sug-title" style="margin-top:4px">Vandaag: ${T ? coachSummary(T) : "niets gepland"}</div>
+    ${T && !T.rest && T.desc ? `<div class="muted">${esc(T.desc)}</div>` : ""}
+    ${T && !T.rest ? coachSteps(T.steps) : ""}
+    <div class="phasebar2">${C.phases.map(p=>`<div class="${p.current?"now":""}" title="${esc(p.name)}: ${p.start} t/m ${p.end}" style="flex:${(new Date(p.end)-new Date(p.start))/864e5+1};background:${css(PCOL[p.phase]||"--faint")}"></div>`).join("")}</div>
+    <div class="legend" style="font-size:12px">${C.phases.filter(p=>p.phase!=="TARGET_EVENT_DAY").map(p=>`<span><i style="background:${css(PCOL[p.phase]||"--faint")}"></i>${esc(p.name)}</span>`).join("")}<span class="muted">· nog ${C.days_to} dagen</span></div>
+    ${up.length?`<div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Komende dagen</div>
+    <div class="upc">${up.map(u=>`<div><span class="muted">${dayLabel(u.date).split(" · ")[0]}</span><span>${coachSummary(u)}${u.key?' <span class="badge orange">sleutel</span>':""}</span><span class="muted">${u.rest?"":esc(u.desc||"")}</span></div>`).join("")}</div>`:""}`;
 }
 function renderLastSession(){
   const L = D.overview.last_session;
@@ -1048,290 +954,28 @@ function renderLastSession(){
       <h3 style="margin-top:2px">${esc(L.name)}</h3></div></div>
     <div class="kv" style="margin-top:8px"><div><div class="k">Afstand</div><div class="v tnum">${fmt(L.km,1)} km</div></div><div><div class="k">Tempo</div><div class="v tnum">${L.pace}/km</div></div>
       <div><div class="k">Hartslag</div><div class="v tnum">${L.avg_hr??"–"}</div></div><div><div class="k">Training Effect</div><div class="v tnum">${L.te!=null?fmt(L.te,1):"–"}</div></div></div>
+    ${L.coach?`<div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:14px">Coach-doel: ${esc(L.coach.title||"")}</div>${coachTable(L.coach)}`:""}
     <div style="margin-top:12px">${sessionBlock(L, false)}</div>
     <div class="row" style="margin-top:12px"><button class="btn" id="lastOpen">Volledige analyse</button></div>`;
   $("#lastOpen").onclick = () => openRun(L.id);
 }
-function focusHtml(F, compact){
-  if (!F) return `<div class="empty">Nog te weinig techniekdata.</div>`;
-  if (!F.focus.length) return `<div class="empty">Je techniekwaarden zijn overal "goed" of beter. Houd dit vast!</div>`;
-  const unit = f => f.unit==="spm"?" spm":f.unit==="ms"?" ms":f.unit==="cm"?" cm":"%";
-  const res = f => f.result===true ? `<span class="badge green">✓ gelukt</span>` : f.result===false ? `<span class="badge red">✗ niet gelukt</span>` : `<span class="badge">≈ gelijk</span>`;
-  return `<div class="focus">${F.focus.map(f=>`<div class="focus-item">
-      <h4><span>${esc(f.label)}</span><span class="badge orange">${esc(f.rating_name)} · ${fmt(f.median, f.unit==="spm"||f.unit==="ms"?0:1)}${unit(f)}</span></h4>
-      <div class="cue">${esc(f.cue)}</div>
-      ${compact?"":`<div class="drill"><b>Oefening:</b> ${esc(f.drill)}</div>`}
-      <div class="res">Doel: <b>${f.unit==="spm"?"≥":"<"} ${fmt(f.target, f.unit==="spm"||f.unit==="ms"?0:1)}${unit(f)}</b> · Laatste run: <b>${f.last!=null?fmt(f.last, f.unit==="spm"||f.unit==="ms"?0:1)+unit(f):"–"}</b>
-        ${f.last!=null?res(f):""} <span class="muted">${f.delta!=null?`(${f.delta>0?"+":""}${fmt(f.delta,1)} t.o.v. ${f.baseline_similar?"runs in vergelijkbaar tempo":"je 4-weeks mediaan"})`:""}</span></div>
-    </div>`).join("")}</div>`;
-}
 
-// ===================================================================== route (OpenRouteService + Open-Meteo)
-const RT = {showPop: !!store.get("route_pop", "1"), mode: store.get("route_mode", "loop"), cands: [], idx: 0, seedBase: 1, map: null, layers: null, wind: null, start: null, km: null, busy: false};
-const toRad = d => d * Math.PI / 180, toDeg = r => r * 180 / Math.PI;
-function hav(a, b){ const R = 6371000, dLa = toRad(b[0]-a[0]), dLo = toRad(b[1]-a[1]);
-  const x = Math.sin(dLa/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
-function bearing(a, b){ const y = Math.sin(toRad(b[1]-a[1]))*Math.cos(toRad(b[0]));
-  const x = Math.cos(toRad(a[0]))*Math.sin(toRad(b[0])) - Math.sin(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.cos(toRad(b[1]-a[1]));
-  return (toDeg(Math.atan2(y, x)) + 360) % 360; }
-function project(a, brg, dist){ const R = 6371000, d = dist / R, t = toRad(brg), la = toRad(a[0]), lo = toRad(a[1]);
-  const la2 = Math.asin(Math.sin(la)*Math.cos(d) + Math.cos(la)*Math.sin(d)*Math.cos(t));
-  const lo2 = lo + Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(la), Math.cos(d) - Math.sin(la)*Math.sin(la2));
-  return [toDeg(la2), toDeg(lo2)]; }
-function routeLength(c){ let L = 0; for (let i = 1; i < c.length; i++) L += hav(c[i-1], c[i]); return L; }
-// Windscore: gemiddelde tegenwind (cos tussen looprichting en windrichting-waar-hij-vandaan-komt) 1e helft min 2e helft
-function windScore(c, windFrom){
-  const L = routeLength(c); let acc = 0, s1 = 0, w1 = 0, s2 = 0, w2 = 0;
-  for (let i = 1; i < c.length; i++){ const d = hav(c[i-1], c[i]); if (!d) continue;
-    const h = Math.cos(toRad(bearing(c[i-1], c[i]) - windFrom)); const mid = acc + d/2;
-    if (mid <= L/2){ s1 += h*d; w1 += d; } else { s2 += h*d; w2 += d; } acc += d; }
-  const h1 = w1 ? s1/w1 : 0, h2 = w2 ? s2/w2 : 0;
-  return {score: h1 - h2, head1: h1, head2: h2, len: L};
+// ===================================================================== startdatum
+let START = null;
+const weekOf = ds => { const d = new Date(ds+"T12:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const sinceStart = (rows, key="date") => (rows||[]).filter(r => r[key] >= START);
+const weeksSince = rows => (rows||[]).filter(r => r.week >= weekOf(START));
+function initStart(){
+  const want = store.get("start_date", "") || D.start_date;
+  START = want < D.min_date ? D.min_date : want > D.today ? D.today : want;
+  const el = $("#startDate"); el.min = D.min_date; el.max = D.today; el.value = START;
 }
-async function orsKey(){ if (D.route?.ors_key) return D.route.ors_key; if (STATIC){ try { return (await sget("cfg.enc")).ors_key || ""; } catch {} } return ""; }
-async function ors(body){
-  const key = await orsKey();
-  const r = await fetch("https://api.openrouteservice.org/v2/directions/foot-walking/geojson", {method:"POST",
-    headers:{Authorization:key, "Content-Type":"application/json", Accept:"application/geo+json"}, body:JSON.stringify(body)})
-    .catch(() => { throw new Error("OpenRouteService reageert niet; waarschijnlijk te veel routes in korte tijd (max 40 per minuut). Wacht een minuut en probeer opnieuw."); });
-  if (!r.ok){ let m = ""; try { const j = await r.json(); m = j.error?.message || j.error || ""; } catch {}
-    throw new Error(r.status===429 ? "Te veel routes in korte tijd (max 40 per minuut). Wacht een minuut en probeer opnieuw." :
-      /quota/i.test(m) ? "Het tegoed van je OpenRouteService-sleutel is voor nu op (dagtegoed wordt elke nacht aangevuld). Probeer het later opnieuw, of gebruik 'Heen en terug' met een eerder gemaakte route." :
-      r.status===401||r.status===403 ? "OpenRouteService weigert de sleutel (controleer je ORS-sleutel)." :
-      r.status===404 ? "Geen looppad gevonden bij dit startpunt. Kies een punt dichter bij een weg of pad." : `OpenRouteService gaf ${r.status}. ${m}`); }
-  const j = await r.json(); return j.features[0].geometry.coordinates.map(([lo, la]) => [la, lo]);
-}
-async function fetchWind(start){
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${start[0]}&longitude=${start[1]}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`;
-  const j = await fetch(u).then(r => r.json()); const c = j.current || {};
-  return {speed: c.wind_speed_10m, from: c.wind_direction_10m, gusts: c.wind_gusts_10m, time: (c.time||"").slice(11, 16)};
-}
-const COMPASS = ["N","NNO","NO","ONO","O","OZO","ZO","ZZO","Z","ZZW","ZW","WZW","W","WNW","NW","NNW"];
-const beaufort = kmh => [1,6,12,20,29,39,50,62,75,89,103,118].findIndex(x => kmh < x) === -1 ? 12 : [1,6,12,20,29,39,50,62,75,89,103,118].findIndex(x => kmh < x);
-function parseLL(v){ const m = String(v||"").replace(/[()]/g,"").split(/[,;\s]+/).filter(Boolean).map(Number); return m.length === 2 && m.every(isFinite) ? m : null; }
-
-// ---------- populaire plekken (eigen warmtekaart uit je GPS-sporen)
-const CELL = 0.0003;
-const cellKey = (la, lo) => `${Math.round(la / CELL)},${Math.round(lo / CELL)}`;
-let POP = null;
-function popularIndex(){
-  if (POP) return POP;
-  const set = new Set(), anchors = [];
-  for (const [la, lo, n] of D.route?.heat || []){
-    if (n >= 2) set.add(cellKey(la, lo));
-    if (n >= 4) anchors.push({ll:[la, lo], w: Math.min(n, 12) / 12});
-  }
-  return POP = {set, anchors};
-}
-// Bemonster een route elke `step` meter: [[lat, lon, afstand], ...]
-function sampleRoute(c, step = 20){
-  const out = [[c[0][0], c[0][1], 0]]; let acc = 0, next = step;
-  for (let i = 1; i < c.length; i++){ const d = hav(c[i-1], c[i]); if (!d) continue;
-    while (acc + d >= next){ const f = (next - acc) / d; out.push([c[i-1][0] + (c[i][0]-c[i-1][0])*f, c[i-1][1] + (c[i][1]-c[i-1][1])*f, next]); next += step; }
-    acc += d; }
-  return out;
-}
-// Aandeel van de route dat over een eerder stuk terugloopt (heen-en-terug, doodlopende uitstapjes)
-function overlapRatio(c, startZone = 0){
-  const smp = sampleRoute(c, 20), grid = new Map(), g = 0.00015, total = smp.length ? smp[smp.length-1][2] : 0; let dup = 0;
-  for (const [la, lo, s] of smp){
-    const gx = Math.round(la / g), gy = Math.round(lo / g); let hit = false;
-    for (let dx = -1; dx <= 1 && !hit; dx++) for (let dy = -1; dy <= 1 && !hit; dy++){
-      for (const q of grid.get(`${gx+dx},${gy+dy}`) || []) if (s - q[2] > 80 && hav([la, lo], q) <= 15
-          && !(startZone && q[2] < startZone && s > total - startZone)){ hit = true; break; } }
-    if (hit) dup++;
-    const k = `${gx},${gy}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([la, lo, s]);
-  }
-  return smp.length ? dup / smp.length : 0;
-}
-// Uitstapjes heen-en-terug (doodlopend pad, omweg naar een tussenpunt) wegknippen:
-// zoek keerpunten (richting draait > 150°) en loop van daaruit naar beide kanten zolang heen en terug samenvallen.
-function pruneSpurs(c){
-  let pts = c.slice(), changed = true, guard = 0;
-  while (changed && guard++ < 30){
-    changed = false;
-    for (let k = 2; k < pts.length - 2; k++){
-      const turn = Math.abs(((bearing(pts[k-1], pts[k]) - bearing(pts[k], pts[k+1]) + 540) % 360) - 180);
-      const turn2 = Math.abs(((bearing(pts[k-2], pts[k]) - bearing(pts[k], pts[k+2]) + 540) % 360) - 180);
-      if (turn < 150 && turn2 < 150) continue;  // geen keerpunt (omkeren = ±180° richtingsverschil)
-      let i = k, j = k;
-      while (i > 0 && j < pts.length - 1){
-        if (hav(pts[i-1], pts[j+1]) <= 20){ i--; j++; }
-        else if (hav(pts[i-1], pts[j]) <= 20){ i--; }
-        else if (hav(pts[i], pts[j+1]) <= 20){ j++; }
-        else break;
-      }
-      if (j - i >= 2 && routeLength(pts.slice(i, j + 1)) > 40){ pts = [...pts.slice(0, i + 1), ...pts.slice(j + 1)]; changed = true; break; }
-    }
-  }
-  return pts;
-}
-// Laatste stuk dat over het begin terugloopt eraf knippen; eindpunt mag tot 200 m voor de start liggen
-function trimTail(c){
-  const start = c[0], L = routeLength(c); let acc = 0; const head = [];
-  for (let i = 0; i < c.length && acc < 600; i++){ head.push(c[i]); if (i) acc += hav(c[i-1], c[i]); }
-  const nearHead = p => head.some(h => hav(h, p) <= 20);
-  let j = c.length - 1;
-  while (j > 1 && nearHead(c[j - 1]) && hav(c[j - 1], start) <= 200) j--;
-  if (j < c.length - 1 && L - routeLength(c.slice(0, j + 1)) > 30){
-    const t = c.slice(0, j + 1); return {coords:t, trimmed: Math.round(hav(t[t.length-1], start))};
-  }
-  return {coords:c, trimmed:0};
-}
-function popularShare(c){
-  const P = popularIndex(); if (!P.set.size) return null; const smp = sampleRoute(c, 25); let hit = 0;
-  for (const [la, lo] of smp){ const gx = Math.round(la / CELL), gy = Math.round(lo / CELL); let ok = false;
-    for (let dx = -1; dx <= 1 && !ok; dx++) for (let dy = -1; dy <= 1 && !ok; dy++) if (P.set.has(`${gx+dx},${gy+dy}`)) ok = true;
-    if (ok) hit++; }
-  return hit / smp.length;
-}
-// Trek een tussenpunt naar de populairste plek in de buurt
-function snapToPopular(p, radius){
-  let best = null, bestScore = 0;
-  for (const a of popularIndex().anchors){ const d = hav(p, a.ll); if (d > radius) continue;
-    const sc = a.w * (1 - d / radius * 0.6); if (sc > bestScore){ bestScore = sc; best = a.ll; } }
-  return best || p;
-}
-const ORS_PREFS = {profile_params:{weightings:{green:1, quiet:1}}};  // voorkeur voor groen en rustige paden
-async function routeVia(points){ return ors({coordinates: points.map(p => [p[1], p[0]]), options: ORS_PREFS}); }
-
-async function makeLoops(start, L, windFrom){
-  // Cirkel door de start met het middelpunt in de wind: de eerste helft gaat vanzelf tegen de wind in
-  const variants = [[1,3,0],[-1,3,0],[1,4,0],[-1,4,0],[1,3,20],[-1,3,-20],[1,4,-25],[-1,4,25]]
-    .map(([dir, n, rot]) => ({dir, n, rot: rot + (RT.seedBase - 1) * 11}));
-  const out = [], factors = [], fails = []; let lastErr = null;
-  const median = xs => { const a = [...xs].sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : 1.3; };
-  for (const v of variants){
-    let r = L / median(factors.length ? factors : [1.3]) / (2 * Math.PI), best = null;
-    for (let attempt = 0; attempt < 3; attempt++){
-      const center = project(start, windFrom + v.rot, r), a0 = bearing(center, start), wps = [];
-      for (let k = 1; k <= v.n; k++) wps.push(snapToPopular(project(center, a0 + v.dir * k * 360 / (v.n + 1), r), r * 0.3));
-      let coords;
-      try { coords = await routeVia([start, ...wps, start]); }
-      catch(e){ lastErr = e; fails.push(e.message); if (/te veel|reageert niet|sleutel/i.test(e.message)) return finish(); break; }
-      const tr = trimTail(pruneSpurs(coords)), len = routeLength(tr.coords);
-      best = {coords: tr.coords, trimmed: tr.trimmed, ...windScore(tr.coords, windFrom), len,
-              overlap: overlapRatio(tr.coords, 300), popular: popularShare(tr.coords)};
-      factors.push(Math.max(1.0, Math.min(2.2, len / (2 * Math.PI * r))));  // werkelijke omwegfactor bij deze plek
-      if (Math.abs(len - L) / L <= 0.07) break;
-      r *= Math.max(0.6, Math.min(1.6, Math.pow(L / len, 0.85)));  // geleidelijk bijschalen, max 3 pogingen
-    }
-    if (best) out.push(best);
-    if (out.filter(x => Math.abs(x.len - L) / L <= 0.10 && x.overlap <= 0.01).length >= 2) break;  // zuinig met ORS-tegoed
-  }
-  return finish();
-  function finish(){
-    RT.lastTried = {out, fails};  // voor diagnose
-    if (!out.length) throw (lastErr || new Error("Geen rondje gevonden."));
-    const rank = x => x.score + 0.8 * (x.popular ?? 0) - 3 * Math.abs(x.len - L) / L;
-    const good = out.filter(x => Math.abs(x.len - L) / L <= 0.10 && x.overlap <= 0.01);
-    if (!good.length) throw new Error("Geen rondje zonder heen-en-terug-stukken gevonden vanaf dit startpunt. Probeer een iets andere afstand, 'Andere route', of 'Heen en terug'.");
-    // Bijna gelijke rondjes (zelfde lengte en windverdeling) maar één keer tonen
-    const seen = new Set();
-    const list = good.sort((a, b) => rank(b) - rank(a))
-      .filter(x => { const k = `${Math.round(x.len / 40)}|${Math.round(x.head1 * 20)}|${Math.round((x.popular ?? 0) * 20)}`; if (seen.has(k)) return false; seen.add(k); return true; });
-    return list;
-  }
-}
-async function makeOutBack(start, L, windFrom, offset){
-  const brg = (windFrom + offset + 360) % 360; let straight = 0.8 * L / 2, path = null;
-  for (let i = 0; i < 3; i++){
-    const turn = snapToPopular(project(start, brg, straight), straight * 0.2);
-    path = await routeVia([start, turn]);
-    const d = routeLength(path); if (Math.abs(d - L/2) / (L/2) <= 0.05) break;
-    straight *= (L/2) / d;
-  }
-  const coords = [...path, ...[...path].reverse().slice(1)];
-  return {coords, trimmed: 0, overlap: null, popular: popularShare(coords), len: routeLength(coords), ...windScore(coords, windFrom)};
-}
-async function buildRoute(newSet){
-  if (RT.busy) return; RT.busy = true; const msg = $("#routeMsg"); msg.textContent = "Route berekenen…";
-  try {
-    const start = parseLL($("#rtStart").value); const km = parseFloat(String($("#rtKm").value).replace(",", "."));
-    if (!start) throw new Error("Vul een startpunt in als breedtegraad, lengtegraad (bijv. 52.0907, 5.1214).");
-    if (!(km >= 1 && km <= 50)) throw new Error("Kies een afstand tussen 1 en 50 km.");
-    store.set("route_start", start.join(", ")); RT.start = start; RT.km = km;
-    RT.wind = await fetchWind(start);
-    const L = km * 1000, wf = RT.wind.from ?? 0;
-    if (RT.mode === "loop"){
-      if (newSet || !RT.cands.length){ RT.cands = await makeLoops(start, L, wf); RT.idx = 0; }
-    } else {
-      const offs = [0, 25, -25, 50, -50]; if (newSet || !RT.cands.length) RT.cands = [];
-      const off = offs[RT.cands.length % offs.length]; RT.cands.push(await makeOutBack(start, L, wf, off)); RT.idx = RT.cands.length - 1;
-    }
-    drawRoute(); msg.textContent = "";
-  } catch(e){ msg.textContent = e.message; }
-  RT.busy = false;
-}
-function drawRoute(){
-  const r = RT.cands[RT.idx]; if (!r) return;
-  if (!RT.map){ RT.map = L.map("routeMap", {zoomControl:true, attributionControl:true});
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · route: openrouteservice.org'}).addTo(RT.map); }
-  RT.layers?.remove(); RT.layers = L.layerGroup().addTo(RT.map);
-  // Eerste helft (tegen de wind) in accentkleur, tweede helft in blauw; km-markeringen
-  const half = r.len / 2; let acc = 0; const first = [r.coords[0]], second = [], kms = [];
-  let nextKm = 1000;
-  for (let i = 1; i < r.coords.length; i++){ const d = hav(r.coords[i-1], r.coords[i]); acc += d;
-    (acc <= half ? first : second).push(r.coords[i]); if (acc > half && second.length === 1) first.push(r.coords[i]);
-    while (acc >= nextKm && nextKm < r.len - 200){ kms.push([r.coords[i], nextKm/1000]); nextKm += 1000; } }
-  L.polyline(second.length ? [first[first.length-1], ...second] : [], {color:css("--blue"), weight:5, opacity:.85}).addTo(RT.layers);
-  L.polyline(first, {color:css("--accent"), weight:5, opacity:.9}).addTo(RT.layers);
-  for (const [ll, k] of kms) L.marker(ll, {icon:L.divIcon({className:"kmlabel", html:`${k}`, iconSize:null})}).addTo(RT.layers);
-  L.circleMarker(r.coords[0], {radius:8, color:"#fff", weight:3, fillColor:css("--green"), fillOpacity:1}).bindTooltip(r.trimmed ? "Start" : "Start / finish").addTo(RT.layers);
-  if (r.trimmed) L.circleMarker(r.coords[r.coords.length-1], {radius:7, color:"#fff", weight:3, fillColor:css("--red"), fillOpacity:1}).bindTooltip(`Finish (${r.trimmed} m voor de start)`).addTo(RT.layers);
-  if (RT.showPop){  // je eigen looproutes als stippen
-    const cv = L.canvas({padding:0.2});
-    for (const [la, lo, n] of D.route?.heat || []) if (n >= 2) L.circleMarker([la, lo], {renderer:cv, radius:2, stroke:false, fillColor:css("--purple"), fillOpacity:Math.min(.55, .12 + n * .04)}).addTo(RT.layers);
-  }
-  RT.map.fitBounds(L.polyline(r.coords).getBounds(), {padding:[24,24]});
-  setTimeout(() => RT.map.invalidateSize(), 50);
-  const w = RT.wind, pct = v => Math.round(Math.max(0, v) * 100);
-  const blowTo = ((w.from ?? 0) + 180) % 360, weak = (w.speed ?? 0) < 10;
-  $("#routeInfo").innerHTML = `<div class="kv">
-      <div><div class="k">Afstand</div><div class="v tnum">${fmt(r.len/1000, 1)} km</div></div>
-      <div class="windbox"><svg viewBox="0 0 24 24"><g transform="rotate(${blowTo} 12 12)"><path d="M12 3v16M6 13l6 6 6-6" fill="none" stroke="${css("--blue")}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-        <div><div class="k">Wind${w.time?` (${w.time})`:""}</div><div class="v tnum">${fmt(w.speed,0)} km/u</div><div class="muted" style="font-size:11.5px">uit ${COMPASS[Math.round((w.from??0)/22.5)%16]} · Bft ${beaufort(w.speed??0)}${w.gusts?` · stoten ${fmt(w.gusts,0)}`:""}</div></div></div>
-      <div><div class="k">1e helft tegenwind</div><div class="v tnum">${pct(r.head1)}%</div></div>
-      <div><div class="k">2e helft wind mee</div><div class="v tnum">${pct(-r.head2)}%</div></div>
-      ${r.popular!=null?`<div><div class="k">Populaire paden</div><div class="v tnum">${pct(r.popular)}%</div></div>`:""}
-      ${r.overlap!=null?`<div><div class="k">Dubbel gelopen</div><div class="v tnum">${pct(r.overlap)}%</div></div>`:""}</div>
-    <p class="cap" style="margin:10px 0 0"><span style="color:${css("--accent")};font-weight:700">━</span> eerste helft (tegen de wind) · <span style="color:${css("--blue")};font-weight:700">━</span> tweede helft (wind mee) · getallen = km.
-      ${weak ? "Er staat weinig wind, dus de richting maakt nauwelijks uit." : ""} Route ${RT.idx+1}${RT.mode==="loop"?` van ${RT.cands.length}`:""}.
-      ${r.trimmed ? `Eindigt ${r.trimmed} m voor de start (zonder stuk terug over het begin).` : ""}
-      ${r.compromise ? `<b>Let op:</b> geen rondje gevonden dat helemaal aan de eisen voldoet; dit is het beste compromis.` : ""}
-      Voorkeur voor groen en rustige paden${(D.route?.heat||[]).length?" en je eigen looproutes":""}.</p>
-    <label class="muted" style="font-size:12.5px;display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="rtPop" ${RT.showPop?"checked":""}> Populaire paden tonen op de kaart</label>`;
-  $("#rtPop").onchange = e => { RT.showPop = e.target.checked; store.set("route_pop", RT.showPop ? "1" : ""); drawRoute(); };
-}
-function renderRouteCard(){
-  const R = D.route || {};
-  const startVal = store.get("route_start", "") || (R.home ? R.home.join(", ") : "");
-  const km = RT.km || R.est_km || 8;
-  $("#routeCard").innerHTML = `<div class="row between"><div><h3>Route voor vandaag</h3>
-      <p class="cap" title="Je startpunt wordt alleen naar OpenRouteService (route) en Open-Meteo (wind) gestuurd.">Begint tegen de wind in, zodat je terug wind mee hebt. Afstand standaard volgens je training.</p></div>
-      <div class="seg" id="rtMode"><button data-m="loop">Rondje</button><button data-m="outback">Heen en terug</button></div></div>
-    <div class="route-ctrl"><label class="muted" style="font-size:12px">Start</label><input class="ll" id="rtStart" placeholder="52.0907, 5.1214" value="${esc(startVal)}">
-      <button class="btn icon" id="rtGeo" title="Mijn huidige locatie">${svgI('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>').replace("<svg",'<svg width="15" height="15"')}</button>
-      <label class="muted" style="font-size:12px">Km</label><input class="km" id="rtKm" inputmode="decimal" value="${fmt(km,1)}">
-      <button class="btn primary" id="rtGo">Maak route</button><button class="btn" id="rtNext">Andere route</button>
-      <button class="btn" id="rtSave" title="Bewaar als standaard startpunt (alle apparaten)">Startpunt opslaan</button></div>
-    <div id="routeMsg" class="muted" style="font-size:12.5px;margin-top:8px;min-height:16px"></div>
-    <div id="routeInfo"></div><div class="routemap" id="routeMap"></div>`;
-  RT.map = null; RT.layers = null;
-  $$("#rtMode button").forEach(b => { b.classList.toggle("on", b.dataset.m === RT.mode);
-    b.onclick = () => { RT.mode = b.dataset.m; store.set("route_mode", RT.mode); RT.cands = []; $$("#rtMode button").forEach(x=>x.classList.toggle("on", x===b)); buildRoute(true); }; });
-  $("#rtGo").onclick = () => { RT.seedBase = 1; RT.cands = []; buildRoute(true); };
-  $("#rtNext").onclick = () => {
-    if (RT.mode === "loop"){ if (RT.idx + 1 < RT.cands.length){ RT.idx++; drawRoute(); } else { RT.seedBase += 6; buildRoute(true); } }
-    else buildRoute(false);
-  };
-  $("#rtGeo").onclick = () => navigator.geolocation?.getCurrentPosition(p => { $("#rtStart").value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; },
-    () => { $("#routeMsg").textContent = "Locatie niet beschikbaar."; });
-  $("#rtSave").onclick = async () => { const ll = parseLL($("#rtStart").value); if (!ll) return $("#routeMsg").textContent = "Ongeldig startpunt.";
-    try { await api("/api/settings", {home: ll}); $("#routeMsg").textContent = STATIC ? "Wordt opgeslagen via GitHub (1–2 min)." : "Opgeslagen als standaard."; } catch(e){ $("#routeMsg").textContent = e.message; } };
-  orsKey().then(k => { if (!k){ $("#routeMsg").innerHTML = `Nog geen OpenRouteService-sleutel ingesteld. Maak een gratis sleutel op <a href="https://openrouteservice.org/dev/#/signup" target="_blank" rel="noopener">openrouteservice.org</a> en voer <code>set_ors_key.ps1</code> uit.`;
-    $("#rtGo").disabled = $("#rtNext").disabled = true; } });
-}
+$("#startDate").onchange = async e => {
+  const v = e.target.value; if (!v || !D) return;
+  store.set("start_date", v);
+  if (!STATIC){ try { await api("/api/settings", {start_date:v}); } catch(err){ toast(err.message); } await load(); }  // lokaal: ook inzichten en meldingen
+  else { initStart(); render(); }
+};
 
 // ===================================================================== render
 function render(){
@@ -1341,128 +985,68 @@ function render(){
   $("#sub").textContent = `${D.profile?`Profiel ${D.profile} · `:""}${D.athlete||""}${D.mode==="garmin"?" · alleen Garmin":""} · sync ${m.synced_at.slice(8,10)}-${m.synced_at.slice(5,7)} ${m.synced_at.slice(11,16)} · Garmin ${D.garmin_linked ? (m.garmin==="ok"?"gekoppeld":"⚠ "+m.garmin) : "niet gekoppeld"}`;
   const rel = D.performance.reliability;
   $("#banner").innerHTML = rel.level === "hoog" ? "" : `<div class="banner ${rel.level}"><span class="badge ${rel.level==="laag"?"orange":"blue"}">Betrouwbaarheid ${rel.level}</span><span class="muted">${rel.weeks} weken met loopdata, ${rel.hard_efforts} (bijna) maximale inspanningen. ${esc(rel.text)}</span></div>`;
-  renderOverview(); renderPlan(); renderPerformance(); renderTraining(); renderRecovery(); renderTechnique(); renderZones(); renderActivities();
+  initStart();
+  renderOverview(); renderPerformance(); renderTraining(); renderRecovery(); renderZones(); renderActivities();
   try { renderKracht(); } catch(e){ console.error(e); $("#kyToday").innerHTML = `<div class="banner err">Kracht &amp; yoga kon niet laden: ${esc(e.message)}</div>`; }
   $$(".tiles").forEach(t => t.dataset.n = t.children.length);
 }
 
 // --------------------------------------------------------------------- overzicht
+// Verschil t.o.v. de startdatum: badge met pijl (lower = beter bij tempo)
+const sinceDelta = (now, then, dec=1, unit="", lowerBetter=false, fmtFn=null) => now==null || then==null ? "" : (() => {
+  const d = now - then; if (Math.abs(d) < Math.pow(10,-dec)/2) return `gelijk sinds ${dayLabel(START).split(" · ")[0]}`;
+  const good = lowerBetter ? d < 0 : d > 0;
+  return `<span class="delta ${good?"up":"down"}">${d>0?"▲":"▼"} ${fmtFn?fmtFn(Math.abs(d)):fmt(Math.abs(d),dec)}${unit}</span> sinds ${dayLabel(START).split(" · ")[0]}`; })();
+function kpis(){
+  const P = D.performance, O = D.overview;
+  const vo = sinceStart(P.vo2max_days), vBefore = [...(P.vo2max_days||[])].reverse().find(x => x.date < START) || vo[0];
+  const W = weeksSince(P.weeks);
+  const hp = sinceStart(P.hr_pace?.points||[]), hpTrend = hp.filter(p=>p.trend!=null);
+  const TW = weeksSince(D.training.weeks), done = TW.filter(w => w.week < D.this_week), kmw = done.length ? done : TW;
+  const ctl = sinceStart(O.ctl_days), ctlBefore = [...(O.ctl_days||[])].reverse().find(x => x.date < START) || ctl[0];
+  const rec = D.recovery.days.slice(-28);
+  return {
+    vo2: {value: vo.at(-1)?.v ?? P.vo2max, ref: vBefore?.v, spark: vo.map(x=>x.v)},
+    vdot: {value: P.vdot?.now, ref: (P.trend_fit||[]).find(f => f.week >= weekOf(START))?.fit, spark: W.map(w=>w.vdot)},
+    hr: {value: hpTrend.at(-1)?.trend, ref: hpTrend[0]?.trend, n: hp.length, spark: hp.map(p=>p.at_ref), ref_hr: P.hr_pace?.ref || 145},
+    km: {value: kmw.length ? kmw.reduce((a,w)=>a+w.km,0)/kmw.length : null, n: kmw.length, spark: TW.map(w=>w.km)},
+    ctl: {value: ctl.at(-1)?.v, ref: ctlBefore?.v, spark: ctl.map(x=>x.v)},
+    rd: {...O.readiness, spark: rec.map(x=>x.readiness)},
+    hrv: {value: O.hrv, spark: rec.map(x=>x.hrv)},
+  };
+}
 function renderOverview(){
-  const g = D.goal, O = D.overview, K = O.kpis;
-  const gTitle = g ? `${g.name?esc(g.name)+" · ":""}${fmt(g.distance_km, g.distance_km%1?1:0)} km` : "";
-  const countdown = g && g.days_to!=null ? `<div class="countdown"><div class="n tnum">${g.days_to}</div><div class="l">${g.days_to===1?"dag":"dagen"} tot ${esc(g.name||"je wedstrijd")}<br>${dayLabel(g.date)}</div><button class="btn light" id="goalEdit">Doel wijzigen</button></div>`
-    : `<div class="countdown"><div class="l">${g&&g.type==="general"?"Algemeen doel: geen datum":"Nog geen doel"}</div><button class="btn light" id="goalEdit">${g?"Doel wijzigen":"Doel instellen"}</button></div>`;
-  if (g && g.need_vdot){
-    const p = g.progress, C = 2*Math.PI*62;
-    const eta = g.ahead ? "Je loopt dit nu al" : g.eta_label ? `Verwacht: ${g.eta_label}` : "Niet binnen 2 jaar bij huidige trend";
-    $("#hero").innerHTML = `<div class="hero-grid">
-      <div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="62" stroke="rgba(255,255,255,.22)" stroke-width="12" fill="none"/>
-        <circle cx="75" cy="75" r="62" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" style="transition:stroke-dashoffset .8s"/></svg>
-        <div class="c"><div><div class="pct">${p}%</div><div class="pl">naar je doel</div></div></div></div>
-      <div><div class="eyebrow">Jouw doel</div>
-        <div class="goal">${gTitle} in ${esc(g.time)} <small>${g.pace}/km</small></div>
-        <span class="pill">${esc(g.status)}</span> <span class="pill">${eta}</span>
-        <div class="stat-row">
-          <div class="stat"><div class="k">Nu voorspeld</div><div class="v tnum">${g.proj[0].time}</div></div>
-          <div class="stat"><div class="k">${g.ahead?"Voorsprong":"Nog te winnen"}</div><div class="v tnum">${g.gap}</div></div>
-          <div class="stat"><div class="k">VDOT nu → nodig</div><div class="v tnum">${fmt(g.now_vdot,1)} → ${fmt(g.need_vdot,1)}</div></div>
-        </div>
-        <div class="timeline">${[0,4,8,12].map(h=>`<div><div class="k">${h?`over ${h} weken`:"nu"}</div><div class="v tnum">${g.proj[h].time}</div><div class="r">${g.proj[h].lo}–${g.proj[h].hi}</div></div>`).join("")}</div>
-      </div>
-      ${countdown}</div>`;
-  } else if (g){
-    const ph = D.plan?.this_week;
-    $("#hero").innerHTML = `<div class="hero-grid"><div></div><div><div class="eyebrow">Jouw doel</div>
-        <div class="goal">${g.type==="general"?"Sneller op de ":""}${gTitle}</div>
-        ${ph?`<span class="pill">${esc(ph.phase_label)}</span> `:""}<span class="pill">Geen doeltijd: het plan traint op je huidige niveau</span>
-        <div class="stat-row">
-          ${g.pred?`<div class="stat"><div class="k">Nu voorspeld</div><div class="v tnum">${g.pred}</div></div>`:""}
-          ${ph?`<div class="stat"><div class="k">Deze week</div><div class="v tnum">±${fmt(ph.target_km,0)} km · ${ph.sessions} trainingen</div></div>`:""}
-        </div></div>${countdown}</div>`;
-  } else {
-    $("#hero").innerHTML = `<div class="hero-grid"><div></div><div><div class="eyebrow">Jouw doel</div><div class="goal">Stel een doel in</div><p style="opacity:.9;margin:0">Kies op het tabblad Trainingsplan een evenement of een algemeen doel. Het plan en het dagvoorstel richten zich daarop.</p></div>${countdown}</div>`;
-  }
-  if (g && g.series && g.series.hist.length + g.series.proj.length > 2){
-    $("#hero").insertAdjacentHTML("beforeend", `<div class="hero-chart"><div class="hc-head"><b>Voorspelde ${fmt(g.distance_km, g.distance_km%1?1:0)} km-tijd per week</b>
-      <span>terug: je vorm per week · vooruit: verwachting bij je huidige trend${g.series.goal_s?" · stippellijn = doel":""}</span></div><div class="hc"><canvas id="cGoal"></canvas></div></div>`);
-    renderGoalChart(g);
-  }
-  $("#goalEdit").onclick = () => showTab("plan");
-  POP = null; renderSuggestion(); renderRecoveryMini(); renderLastSession(); renderRouteCard();
-  $("#focusMini").innerHTML = `<div class="row between"><div><h3>Focus techniek</h3><p class="cap">Waar je het meeste wint, en of het lukte in je laatste run (${esc(D.overview.tech_focus?.last_run?.name||"")})</p></div><button class="btn" id="focusMore">Meer</button></div>${focusHtml(D.overview.tech_focus, true)}`;
-  $("#focusMore").onclick = () => showTab("techniek");
-
-  const v = D.performance.vdot, delta = v && v.ago4!=null ? v.now - v.ago4 : null;
-  const rd = K.readiness;
+  const O = D.overview, K = kpis();
+  renderCoach(); renderRecoveryMini(); renderLastSession();
+  const lvl = {HIGH:"hoog", MODERATE:"gemiddeld", LOW:"laag", POOR:"slecht", PRIME:"top"};
   $("#tiles").innerHTML = [
-    tile("VDOT", fmt(K.vdot.value,1), (delta!=null?`<span class="delta ${delta>=0?"up":"down"}">${delta>=0?"▲":"▼"} ${fmt(Math.abs(delta),1)}</span> t.o.v. 4 weken`:"") + (v?.anchored?"<br>o.b.v. beste recente inspanning":""), "--accent", K.vdot.spark),
-    tile("Garmin VO2max", fmt(K.vo2max.value,0), "fysiologisch plafond", "--purple", K.vo2max.spark),
-    tile("Training Readiness", rd.value!=null?fmt(rd.value,0)+"<small>/100</small>":"–", rd.level ? esc(rd.level.toLowerCase()) : (D.garmin_linked?"":"koppel Garmin"), "--green", K.readiness.spark),
-    tile("Km per week", fmt(K.km.value,1), "gemiddelde 4 weken", "--blue", K.km.spark),
-    tile("Fitheid (CTL)", fmt(K.ctl.value,1), "6-weekse belasting", "--teal", K.ctl.spark),
+    tile("Garmin VO2max", fmt(K.vo2.value,0), sinceDelta(K.vo2.value, K.vo2.ref, 0), "--purple", K.vo2.spark),
+    tile("VDOT", fmt(K.vdot.value,1), sinceDelta(K.vdot.value, K.vdot.ref, 1) || "wedstrijdniveau", "--accent", K.vdot.spark),
+    tile(`Tempo bij ${K.hr.ref_hr} bpm`, K.hr.value!=null?mmss(K.hr.value)+"<small>/km</small>":"–",
+      K.hr.n>=2 && K.hr.ref!=null ? (Math.abs(K.hr.value-K.hr.ref)<1 ? `gelijk sinds ${dayLabel(START).split(" · ")[0]}`
+        : `<span class="delta ${K.hr.value<K.hr.ref?"up":"down"}">${Math.round(Math.abs(K.hr.value-K.hr.ref))} s/km ${K.hr.value<K.hr.ref?"sneller":"langzamer"}</span> sinds ${dayLabel(START).split(" · ")[0]}`)
+        : `${K.hr.n} rustige run${K.hr.n===1?"":"s"} sinds start`, "--teal", K.hr.spark),
+    tile("Km per week", fmt(K.km.value,1), `gemiddeld over ${K.km.n} ${K.km.n===1?"week":"weken"}`, "--blue", K.km.spark),
+    tile("Fitheid (CTL)", fmt(K.ctl.value,1), sinceDelta(K.ctl.value, K.ctl.ref, 1), "--teal", K.ctl.spark),
+    tile("Training Readiness", K.rd.value!=null?fmt(K.rd.value,0)+"<small>/100</small>":"–", K.rd.level ? esc(lvl[K.rd.level]||K.rd.level.toLowerCase()) : (D.garmin_linked?"":"koppel Garmin"), "--green", K.rd.spark),
     tile("HRV", K.hrv.value!=null?fmt(K.hrv.value,0)+"<small>ms</small>":"–", "afgelopen nacht", "--pink", K.hrv.spark),
   ].join("");
 
   const cats = ["alle", ...new Set(O.insights.map(i=>i.cat))];
   $("#insChips").innerHTML = cats.map(c=>`<button class="chip ${c===insCat?"on":""}" data-c="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`).join("");
   $$("#insChips .chip").forEach(b => b.onclick = () => { insCat = b.dataset.c; renderOverview(); });
+  $("#insCap").textContent = `Automatisch uit je data, vanaf ${dayLabel(D.start_date).split(" · ")[0]}`;
   const prio = {warn:0, good:1, info:2, neutral:3};
   const all = O.insights.filter(i => insCat==="alle" || i.cat===insCat).sort((a,b)=>(prio[a.tone]??9)-(prio[b.tone]??9));
   const list = insAll ? all : all.slice(0,4);
   $("#insights").innerHTML = list.map(i=>`<div class="insight ${i.tone}"><div class="ic">${svgI(INS_IC[i.tone]||INS_IC.neutral)}</div><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p></div></div>`).join("") || `<div class="empty">Geen inzichten in deze categorie.</div>`;
   if (all.length > 4) { $("#insights").insertAdjacentHTML("beforeend", `<button class="btn" id="insMore" style="justify-self:start">${insAll?"Toon minder":`Toon alle (${all.length})`}</button>`);
     $("#insMore").onclick = () => { insAll = !insAll; renderOverview(); }; }
-
-  const w = O.this_week, pct = w.avg_km ? Math.min(100, Math.round(w.km / w.avg_km * 100)) : 0;
-  $("#thisWeek").innerHTML = `<h3>Deze week · ${esc(w.label||"")}</h3><p class="cap">${esc(w.range||"")}</p>
-    <div class="kv"><div><div class="k">Kilometers</div><div class="v tnum">${fmt(w.km,1)}</div></div><div><div class="k">Runs</div><div class="v">${w.runs??0}</div></div>
-    <div><div class="k">Tijd</div><div class="v tnum">${hms((w.hours||0)*3600)}</div></div><div><div class="k">Belasting</div><div class="v">${w.load??0}</div></div></div>
-    <p class="cap" style="margin:16px 0 6px">${pct}% van je gemiddelde week (${fmt(w.avg_km,1)} km)</p>
-    <div style="height:10px;border-radius:999px;background:var(--chip);overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px"></div></div>
-    <div style="margin-top:18px">${(() => { const wr = D.activities.filter(r => r.date >= w.week);
-      return wr.length ? wr.map(actRow).join("") : `<div class="empty">Nog geen runs deze week.</div>`; })()}</div>`;
-  bindActs("#thisWeek");
-
-  // ---- korte hints in de ingeklapte koppen + open/dicht onthouden per apparaat
-  const sg = O.suggestion, ins = O.insights || [];
-  const hints = {route: sg?.est_km ? `±${fmt(sg.est_km,1)} km vanaf je startpunt` : "rondje of heen-en-terug",
-    tiles: [K.vdot.value!=null?`VDOT ${fmt(K.vdot.value,1)}`:null, K.km.value!=null?`${fmt(K.km.value,1)} km/week`:null, K.ctl.value!=null?`CTL ${fmt(K.ctl.value,0)}`:null].filter(Boolean).join(" · "),
-    insights: `${ins.length} inzichten${ins.filter(i=>i.tone==="warn").length?` · ${ins.filter(i=>i.tone==="warn").length} aandachtspunt(en)`:""}`,
-    week: `${fmt(w.km||0,1)} km · ${w.runs??0} runs`,
-    focus: (O.tech_focus?.focus||[]).map(f=>f.label).join(", ") || "geen aandachtspunten"};
-  $$(".morelist .more").forEach(d => {
-    const k = d.dataset.k; $(`#hint-${k}`).textContent = hints[k] || "";
-    d.open = store.get(`more_${k}`, "0") === "1";
-    d.ontoggle = () => { store.set(`more_${k}`, d.open ? "1" : "0");
-      if (d.open){ Object.values(charts).forEach(c => c.resize()); if (RT.map) setTimeout(() => RT.map.invalidateSize(), 60); } };
-  });
-}
-function renderGoalChart(g){
-  const S = g.series, H = S.hist, PJ = S.proj;
-  const rows = [...H, ...PJ.filter(p => !H.some(h => h.week===p.week))];
-  const hb = Object.fromEntries(H.map(h=>[h.week,h])), pb = Object.fromEntries(PJ.map(p=>[p.week,p]));
-  const T = s => s==null ? "" : s>=3600 ? `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(Math.round(s%60)).padStart(2,"0")}` : `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
-  const W = "#ffffff", W2 = "rgba(255,255,255,.7)", GOAL = "#ffe27a";
-  const all = [...H.flatMap(h=>[h.t,h.fit]), ...PJ.flatMap(p=>[p.lo,p.hi]), S.goal_s].filter(v=>v!=null);
-  const span = Math.max(...all) - Math.min(...all), step = [15,30,60,120,300,600,900,1800].find(st => span/st <= 5) || 3600;
-  const o = opts({y:{reverse:true, grid:{color:"rgba(255,255,255,.15)"}, ticks:{color:W2, callback:v=>T(v), stepSize:step}},
-    x:{ticks:{color:W2, maxRotation:0, autoSkipPadding:14}},
-    extra:{plugins:{legend:{display:true, position:"bottom", labels:{color:W, boxWidth:8, boxHeight:8, usePointStyle:true, padding:12, filter:i=>!i.text.startsWith("band")}},
-      tooltip:{filter:i=>!i.dataset.label.startsWith("band") && i.raw!=null, callbacks:{title:weekTip(rows), label:c=>`${c.dataset.label}: ${T(c.raw)}${c.dataset.label==="Per week" && hb[rows[c.dataIndex].week]?.prov ? " (voorlopig, week loopt nog)" : ""}`}}}}});
-  mk("cGoal", {type:"line", data:{labels:rows.map(r=>r.label), datasets:[
-    {label:"band", data:rows.map(r=>pb[r.week]?.hi??null), borderWidth:0, pointRadius:0, backgroundColor:"rgba(255,255,255,.18)", fill:"+1"},
-    {label:"band2", data:rows.map(r=>pb[r.week]?.lo??null), borderWidth:0, pointRadius:0},
-    {label:"Per week", data:rows.map(r=>hb[r.week]?.t??null), showLine:false, pointRadius:3.5, pointHoverRadius:5, borderColor:W2,
-      pointBackgroundColor:rows.map(r=>hb[r.week]?.prov ? "transparent" : W2), pointBorderWidth:rows.map(r=>hb[r.week]?.prov ? 1.5 : 1)},
-    {label:"Trend", data:rows.map(r=>pb[r.week] ? null : hb[r.week]?.fit??null), borderColor:W, borderWidth:2.5, pointRadius:0, tension:.3, spanGaps:true},
-    {label:"Verwachting", data:rows.map((r,i)=>pb[r.week]?.t ?? (pb[rows[i+1]?.week] ? hb[r.week]?.fit : null) ?? null), borderColor:W, borderWidth:2.5, borderDash:[6,5], pointRadius:0, tension:.3},
-    ...(S.goal_s ? [{label:`Doel ${g.time}`, data:rows.map(()=>S.goal_s), borderColor:GOAL, borderWidth:2, borderDash:[3,4], pointRadius:0}] : []),
-  ]}, options:o});
 }
 // --------------------------------------------------------------------- Garmin-trainingsbalans
 const BAL_COL = {low:"--blue", high:"--orange", ana:"--purple"};
 const BAL_WHAT = {low:"Rustig in Z1–Z2: basis, herstel, lange duurloop", high:"Tempo, drempel en VO2max-intervallen (Z3–Z5)", ana:"Korte, (bijna) maximale stukken: sprints, 30 s–2 min hard"};
-function renderBalance(el, withPlanNote){
+function renderBalance(el){
   const B = D.training.load_balance, box = $(el);
   if (!B){ box.style.display = "none"; return; }
   box.style.display = "";
@@ -1479,7 +1063,7 @@ function renderBalance(el, withPlanNote){
             <div class="bal-fill" style="width:${Math.min(100,(c.value||0)/max*100)}%;background:${css(BAL_COL[c.k])}"></div></div>
           <div class="sub">${BAL_WHAT[c.k]}</div></div>`).join("")}
         <p class="cap" style="margin:0">${short.length||over.length ? `Je hebt ${short.length?`<b>te weinig ${short.join(" en ")}</b>`:""}${short.length&&over.length?" en ":""}${over.length?`<b>te veel ${over.join(" en ")}</b>`:""}.`+
-          (withPlanNote ? " Je trainingsplan stuurt hierop bij (zie 'Waarom deze week')." : " Het trainingsplan stuurt hierop bij.") : "Mooi in balans."}</p></div>
+          " Garmin Run Coach stuurt hierop bij." : "Mooi in balans."}</p></div>
       <div><div class="muted" style="font-size:12px;font-weight:600">Per kalenderweek: Garmins eigen verdeling per training (teruggerekend uit de dagtotalen; het totaal links telt precies 28 dagen)</div>
         <div class="chart sm"><canvas id="${cid}"></canvas></div></div>
     </div>`;
@@ -1488,7 +1072,7 @@ function renderBalance(el, withPlanNote){
     options:opts({tooltipTitle:weekTip(W), x:{stacked:true}, y:{stacked:true, title:{display:true, text:"belasting"}}})});
 }
 function renderRecoveryMini(){
-  const r = D.recovery?.today || {}, K = D.overview.kpis, today = D.recovery?.days?.at(-1);
+  const r = D.recovery?.today || {}, today = D.recovery?.days?.at(-1);
   const fresh = today && today.date === D.today;
   const lvl = {HIGH:"hoog", MODERATE:"gemiddeld", LOW:"laag", POOR:"slecht", PRIME:"top"}[r.readiness_level] || (r.readiness_level||"").toLowerCase();
   const cls = r.readiness>=60 ? "green" : r.readiness>=40 ? "orange" : "red";
@@ -1503,172 +1087,16 @@ function renderRecoveryMini(){
     </div>`;
   $("#recMore").onclick = () => showTab("herstel");
 }
-// --------------------------------------------------------------------- trainingsplan
-const KIND_COL = {anaeroob:"--pink", rustig:"--green", herstel:"--teal", lang:"--blue", drempel:"--orange", interval:"--red", wedstrijdtempo:"--purple", wedstrijd:"--accent", rust:"--faint"};
-const PHASE_COL = {basis:"--blue", opbouw:"--green", specifiek:"--orange", taper:"--purple", race:"--accent", herstel:"--teal"};
-const PHASE_NAME = {basis:"Basis", opbouw:"Opbouw", specifiek:"Specifiek", taper:"Taper", race:"Wedstrijd", herstel:"Herstel"};
-const DSHORT = ["ma","di","wo","do","vr","za","zo"];
-let PG = null;  // doel-formulier: gekozen type
-function renderPlan(){
-  const P = D.plan, g = D.goal || {};
-  PG = PG || (g.type || "general");
-  const st = g.need_vdot ? `<span class="badge ${g.cls||"blue"}">${esc(g.status)}</span> <span class="muted" style="font-size:12.5px">nu voorspeld ${g.proj[0].time}</span>`
-    : g.pred ? `<span class="muted" style="font-size:12.5px">Nu voorspeld: <b>${g.pred}</b></span>` : "";
-  $("#planGoal").innerHTML = `<div class="row between"><div><h3>Doel</h3><p class="cap">Eén doel voor het hele dashboard; ook bovenaan Overzicht.</p></div>
-      <div class="seg" id="pgType"><button data-t="general">Algemeen</button><button data-t="event">Evenement</button></div></div>
-    <div class="chips" id="pgQuick">${[[5,"5 km"],[10,"10 km"],[21.1,"Halve marathon"],[42.2,"Marathon"]].map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join("")}</div>
-    <div class="form-grid">
-      <label>Afstand (km)<input id="pgKm" inputmode="decimal" value="${g.distance_km??""}" placeholder="bijv. 10"></label>
-      <label>Doeltijd (optioneel)<input id="pgTime" value="${esc(g.time??"")}" placeholder="bijv. 45:00"></label>
-      <label class="ev">Datum<input type="date" id="pgDate" value="${g.date??""}" min="${D.today}"></label>
-      <label>Naam (optioneel)<input id="pgName" value="${esc(g.name??"")}" placeholder="bijv. Zevenheuvelenloop" maxlength="60"></label>
-    </div>
-    <p class="cap" id="pgHelp" style="margin:10px 0 0"></p>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="pgSave">Doel opslaan</button>${st}<span class="muted" id="pgMsg" style="font-size:12.5px"></span></div>`;
-  const setType = t => { PG = t; $$("#pgType button").forEach(b => b.classList.toggle("on", b.dataset.t===t)); $(".ev").style.display = t==="event" ? "" : "none";
-    $("#pgHelp").textContent = t==="event" ? "Evenement: het plan werkt in fases naar de datum toe (basis → opbouw → specifiek → taper) en piekt op de dag zelf."
-      : "Algemeen: geen datum. Het plan bouwt in blokken van 4 weken op (3 weken opbouw, 1 week herstel) en blijft dat herhalen."; };
-  setType(PG);
-  $$("#pgType button").forEach(b => b.onclick = () => setType(b.dataset.t));
-  $$("#pgQuick .chip").forEach(b => b.onclick = () => { $("#pgKm").value = b.dataset.k; });
-  $("#pgSave").onclick = async () => {
-    $("#pgSave").disabled = true; $("#pgMsg").textContent = "";
-    try {
-      const r = await api("/api/goal", {type:PG, distance_km:$("#pgKm").value, time:$("#pgTime").value, date:PG==="event"?$("#pgDate").value:null, name:$("#pgName").value});
-      if (r && r.queued) $("#pgMsg").textContent = "Wordt opgeslagen via GitHub (1–2 min)."; else await load();
-    } catch(e){ $("#pgMsg").textContent = e.message; }
-    $("#pgSave") && ($("#pgSave").disabled = false);
-  };
-
-  if (!P){
-    ["#planDays","#planThis","#planNext"].forEach(id => $(id).innerHTML = `<div class="empty">Nog geen plan: er is te weinig loopdata om je niveau te bepalen.</div>`);
-    $("#planTimeline").style.display = "none"; return;
-  }
-  // ---- trainingsdagen
-  let rd = [...P.run_days], ld = P.long_days.filter(d => rd.includes(d));
-  const drawDays = () => {
-    $("#planDays").innerHTML = `<h3>Vaste trainingsdagen</h3><p class="cap">${P.run_days_auto?"Nu afgeleid uit je laatste 8 weken. Vink je vaste dagen aan en sla op.":"Je standaardweek; het plan verdeelt de trainingen hierover."} Eén week anders? Gebruik de knop <b>Dagen</b> bij die week.</p>
-      <div class="muted" style="font-size:12px;font-weight:600">Ik loop op</div>
-      <div class="daypick" id="pdRun">${DSHORT.map((d,i)=>`<button data-d="${i}" class="${rd.includes(i)?"on":""}">${d}</button>`).join("")}</div>
-      <div class="muted" style="font-size:12px;font-weight:600;margin-top:12px">Lange duurloop op</div>
-      <div class="daypick long" id="pdLong">${DSHORT.map((d,i)=>`<button data-d="${i}" class="${ld.includes(i)?"on":""}" ${rd.includes(i)?"":"disabled"}>${d}</button>`).join("")}</div>
-      <p class="cap" style="margin:10px 0 0">${rd.length} dagen: ${rd.length<=3?"1 kwaliteitstraining + lange duurloop":"2 kwaliteitstrainingen + lange duurloop"}, de rest rustig.</p>
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="pdSave">Dagen opslaan</button><span class="muted" id="pdMsg" style="font-size:12.5px"></span></div>`;
-    $$("#pdRun button").forEach(b => b.onclick = () => { const d = +b.dataset.d; rd = rd.includes(d) ? rd.filter(x=>x!==d) : [...rd, d].sort(); ld = ld.filter(x=>rd.includes(x)); drawDays(); });
-    $$("#pdLong button").forEach(b => b.onclick = () => { const d = +b.dataset.d; ld = ld.includes(d) ? ld.filter(x=>x!==d) : [...ld, d].sort(); drawDays(); });
-    $("#pdSave").onclick = async () => {
-      if (rd.length < 2) { $("#pdMsg").textContent = "Kies minstens 2 dagen."; return; }
-      if (!ld.length) { $("#pdMsg").textContent = "Kies minstens één dag voor de lange duurloop."; return; }
-      $("#pdSave").disabled = true;
-      try { const r = await api("/api/settings", {run_days:rd, long_days:ld}); if (r && r.queued) $("#pdMsg").textContent = "Wordt opgeslagen via GitHub (1–2 min)."; else await load(); }
-      catch(e){ $("#pdMsg").textContent = e.message; $("#pdSave").disabled = false; }
-    };
-  };
-  drawDays();
-
-  // ---- fases tot de wedstrijd
-  if (P.timeline && P.timeline.length > 1){
-    $("#planTimeline").style.display = "";
-    const used = [...new Set(P.timeline.map(t=>t.phase))];
-    $("#planTimeline").innerHTML = `<h3>Op weg naar ${esc(g.name || fmt(g.distance_km, g.distance_km%1?1:0)+" km")}</h3><p class="cap">${P.timeline.length-1} weken · ${dayLabel(g.date)}</p>
-      <div class="phasebar">${P.timeline.map((t,i)=>`<div class="${i===0?"now":""}" style="background:${css(PHASE_COL[t.phase])}" title="${t.label}: ${PHASE_NAME[t.phase]}"></div>`).join("")}</div>
-      <div class="phaseweeks">${P.timeline.map((t,i)=>`<span>${i===0?"nu":t.label.replace("wk ","")}</span>`).join("")}</div>
-      <div class="legend">${used.map(p=>`<span><i style="background:${css(PHASE_COL[p])}"></i>${PHASE_NAME[p]}</span>`).join("")}</div>`;
-  } else $("#planTimeline").style.display = "none";
-
-  $("#planThis").innerHTML = weekHtml(P.this_week, "Deze week", true);
-  $("#planNext").innerHTML = weekHtml(P.next_week, "Volgende week", false);
-  renderBalance("#planBalance", true);
-  const RV = P.reviews || [];
-  $("#planReviews").style.display = RV.length ? "" : "none";
-  $("#planReviews").innerHTML = `<h3>Terugblikken</h3><p class="cap">Elke zondagavond automatisch (ook als melding op je telefoon)</p>
-    <div style="display:grid;gap:8px">${RV.map((r,i)=>`<details class="review" ${i===0?"open":""}><summary><span>${esc(r.title)} · <span class="muted">${esc(r.range)}</span></span><span class="muted tnum">${fmt(r.km,1)} km</span></summary>
-      <ul>${r.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></details>`).join("")}</div>`;
-  // ---- trainingsdagen per week
-  [P.this_week, P.next_week].forEach(w => {
-    const box = $(`.wdPick[data-week="${w.start}"]`), btn = $(`.wdBtn[data-week="${w.start}"]`);
-    let sel = [...w.run_days];
-    const locked = d => w.days[d].status==="done" || w.days[d].status==="extra" || w.days[d].status==="missed" || (w.days[d].date < D.today);
-    const draw = () => {
-      box.innerHTML = `<div class="muted" style="font-size:12.5px">Op welke dagen loop je ${w.start===P.this_week.start?"deze":"volgende"} week? ${w.start===P.this_week.start?"Dagen die al voorbij zijn liggen vast; ":""}het plan deelt de rest opnieuw in.</div>
-        <div class="daypick">${DSHORT.map((d,i)=>`<button data-d="${i}" class="${sel.includes(i)?"on":""}" ${locked(i)?"disabled":""}>${d}</button>`).join("")}</div>
-        <div class="row" style="margin-top:12px"><button class="btn primary wdSave">Opslaan voor ${esc(w.label)}</button>
-          ${w.custom_days?`<button class="btn wdReset">Terug naar vaste dagen</button>`:""}<span class="muted wdMsg" style="font-size:12.5px"></span></div>`;
-      box.querySelectorAll(".daypick button").forEach(b => b.onclick = () => { const d = +b.dataset.d; sel = sel.includes(d) ? sel.filter(x=>x!==d) : [...sel, d].sort(); draw(); });
-      const msg = box.querySelector(".wdMsg");
-      const save = async body => {
-        try { const r = await api("/api/settings", body); if (r && r.queued) msg.textContent = "Wordt opgeslagen via GitHub (1–2 min)."; else await load(); }
-        catch(e){ msg.textContent = e.message; }
-      };
-      box.querySelector(".wdSave").onclick = () => { if (!sel.length) { msg.textContent = "Kies minstens 1 dag."; return; } save({week:w.start, run_days:sel}); };
-      box.querySelector(".wdReset") && (box.querySelector(".wdReset").onclick = () => save({week:w.start, run_days:null}));
-    };
-    btn.onclick = () => { const open = box.style.display==="none"; box.style.display = open ? "" : "none"; if (open) draw(); };
-  });
-  $$(".ppush").forEach(b => b.onclick = async () => {
-    const d = b.dataset.date, t = b.dataset.title;
-    if (!confirm(`"${t}" op ${dayLabel(d)} in je Garmin-agenda zetten? Hij synchroniseert dan naar je horloge.`)) return;
-    b.disabled = true; const m = b.nextElementSibling; m.textContent = "Bezig…";
-    try { const r = await api("/api/push_workout", {date:d}); if (r && r.queued) m.textContent = "Wordt via GitHub op je Garmin gezet."; else await load(); }
-    catch(e){ m.textContent = e.message; b.disabled = false; }
-  });
-}
-function weekHtml(w, title, current){
-  const done = w.days.reduce((a,d)=>a+(d.actual?.km||0), 0);
-  const sg = D.overview.suggestion;
-  const statusBadge = d => d.status==="done" ? `<span class="badge green">✓ ${fmt(d.actual.km,1)} km</span>`
-    : d.status==="extra" ? `<span class="badge blue">+ ${fmt(d.actual.km,1)} km</span>`
-    : d.status==="missed" ? `<span class="badge red">gemist</span>`
-    : d.status==="today" ? `<span class="badge orange">vandaag</span>` : d.pushed ? `<span class="badge green">op Garmin</span>` : "";
-  const dl = svgI('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>').replace("<svg", '<svg width="15" height="15"');
-  const dayRow = d => {
-    const dt = new Date(d.date+"T12:00:00"), rest = d.kind==="rust";
-    const why = d.why.filter(Boolean);
-    const adj = sg && sg.date===d.date && sg.title!==d.title ? `<p class="cap" style="margin:4px 0 0"><b>Dagvoorstel past dit aan:</b> ${esc(sg.title)} (zie Overzicht).</p>` : "";
-    const canPush = !rest && d.steps.length && D.garmin_linked && d.date >= D.today && !["done","extra"].includes(d.status);
-    const push = !canPush ? "" : d.pushed ? `<div class="row" style="margin-top:8px"><span class="badge green">✓ Staat op je Garmin</span></div>`
-      : `<div class="row" style="margin-top:8px"><button class="btn ppush" data-date="${d.date}" data-title="${esc(d.title)}">${dl}Zet op mijn Garmin</button><span class="muted" style="font-size:12.5px"></span></div>`;
-    const body = rest && !d.actual ? (why.length ? `<p class="cap" style="margin:0">${esc(why.join(" "))}</p>` : "")
-      : `${d.actual?`<p class="cap" style="margin:0 0 6px">Gelopen: <b>${esc(d.actual.name)}</b> · ${fmt(d.actual.km,1)} km · ${esc(d.actual.kind_label.toLowerCase())}</p>`:""}
-        ${d.note?`<p class="cap" style="margin:0 0 6px"><b>${esc(d.note)}</b></p>`:""}
-        ${d.steps.length?`<div class="steps" style="margin:4px 0">${d.steps.map(stepRow).join("")}</div>`:""}
-        ${why.length?`<ul class="tiplist" style="margin-top:4px">${why.map(t=>`<li class="neutral"><span class="dot">${svgI(TIP_IC.neutral)}</span><span>${esc(t)}</span></li>`).join("")}</ul>`:""}${adj}${push}`;
-    const sub = rest ? (d.actual ? `extra gelopen: ${esc(d.actual.kind_label.toLowerCase())}` : "")
-      : `${d.minutes} min · ±${fmt(d.km,1)} km${d.moved_from?` · verplaatst van ${d.moved_from}`:""}`;
-    const open = current && (d.status==="today" || (sg && sg.date===d.date && !rest));
-    return `<details class="pday ${rest?"rest":""} ${d.status==="today"?"today":""}" ${open?"open":""}>
-      <summary><div class="dd"><b>${DSHORT[d.dow]}</b><span>${dt.getDate()} ${MONTHS[dt.getMonth()]}</span></div>
-        <div class="tt"><span class="kdot" style="background:${css(KIND_COL[d.kind]||"--faint")}"></span>${esc(d.title)}${sub?`<small>${sub}</small>`:""}</div>
-        <div class="pstat">${statusBadge(d)}</div></summary>
-      ${body.trim()?`<div class="pb">${body}</div>`:""}</details>`;
-  };
-  const pc = css(PHASE_COL[w.phase] || "--blue");
-  const tag = w.weeks_to!=null ? ` · nog ${w.weeks_to} wk` : w.phase!=="herstel" ? ` · week ${w.cycle_week}/4` : ` · week 4/4`;
-  return `<div class="row between"><div><h3>${title} · ${esc(w.label)}</h3><p class="cap">${esc(w.range)}</p></div>
-      <div class="row"><span class="badge" style="color:${pc};background:color-mix(in srgb,${pc} 15%,transparent)">${esc(w.phase_label)}${tag}</span>
-        <button class="btn wdBtn" data-week="${w.start}">${svgI('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>').replace("<svg",'<svg width="15" height="15"')}Dagen ${current?"deze":"volgende"} week${w.custom_days?" ✎":""}</button></div></div>
-    <div class="wdPick" data-week="${w.start}" style="display:none;margin:4px 0 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)"></div>
-    <div class="kv"><div><div class="k">Doel</div><div class="v tnum">±${fmt(w.target_km,0)} km</div></div>
-      <div><div class="k">Gepland</div><div class="v tnum">${fmt(w.planned_km,0)} km</div></div>
-      ${current?`<div><div class="k">Gelopen</div><div class="v tnum">${fmt(done,1)} km</div></div>`:""}
-      <div><div class="k">Trainingen</div><div class="v">${w.sessions} <small class="muted" style="font-size:12px">(${w.quality} kwaliteit)</small></div></div>
-      <div><div class="k">Rustig</div><div class="v tnum">±${w.easy_pct}%</div></div></div>
-    <div class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:16px">Waarom ${current?"deze":"volgende"} week</div>
-    <ul class="tiplist" style="margin-top:6px">${w.why.map(t=>`<li class="neutral"><span class="dot">${svgI(TIP_IC.neutral)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
-    <div class="pdays">${w.days.map(dayRow).join("")}</div>`;
-}
-
 function renderHrPace(){
-  const H = D.performance.hr_pace;
-  if (!H){ $("#hrPaceCard").style.display = "none"; return; }
-  $("#hrPaceCard").style.display = "";
-  const pts = H.points, T = s => mmss(s);
+  const H = D.performance.hr_pace, pts = sinceStart(H?.points), T = s => mmss(s);
+  if (!H || !pts.length){ charts.cHrPace?.destroy(); delete charts.cHrPace;
+    $("#hrPaceCap").textContent = "Nog geen rustige, gelijkmatige duurloop sinds de startdatum."; $("#hrPaceBadge").textContent = ""; return; }
   $("#hrPaceTitle").textContent = `Tempo bij ${H.ref} bpm`;
   $("#hrPaceCap").innerHTML = `Uit je rustige, gelijkmatige duurlopen (hartslag tot ±${H.z2_top+7}): tempo na de eerste 5 minuten, met hellingcorrectie, omgerekend naar ${H.ref} bpm. `+
     `Sneller = betere aerobe vorm. Open rondje = de dag na een zware training, of tot 3 dagen na een zeer zware (hartslag dan vaak hoger, telt niet mee in de trend).`;
   const tr = pts.map(p=>p.trend).filter(v=>v!=null), d = tr.length>1 ? tr.at(-1) - tr[0] : null;
   $("#hrPaceBadge").className = `badge ${d==null||Math.abs(d)<3?"":d<0?"green":"orange"}`;
-  $("#hrPaceBadge").textContent = d==null ? `${pts.length} runs` : Math.abs(d)<3 ? `stabiel · ${T(tr.at(-1))}/km` : `${d<0?"":"+"}${d} s/km sinds ${dayLabel(pts[0].date)}`;
+  $("#hrPaceBadge").textContent = d==null ? `${pts.length} run${pts.length===1?"":"s"}` : Math.abs(d)<3 ? `stabiel · ${T(tr.at(-1))}/km` : `${d<0?"":"+"}${d} s/km sinds ${dayLabel(pts[0].date).split(" · ")[0]}`;
   const col = css("--teal");
   mk("cHrPace", {type:"line", data:{labels:pts.map(p=>dayLabel(p.date)), datasets:[
     {label:`Per run (omgerekend naar ${H.ref} bpm)`, data:pts.map(p=>p.at_ref), showLine:false, pointRadius:5, pointHoverRadius:7, borderColor:col, borderWidth:2,
@@ -1682,11 +1110,11 @@ function renderHrPace(){
 }
 function renderPerformance(){
   renderHrPace();
-  const P = D.performance, W = P.weeks, proj = P.projection||[];
+  const P = D.performance, w0 = weekOf(START), keep = P.weeks.map(w => w.week >= w0), W = P.weeks.filter((w,i)=>keep[i]), proj = P.projection||[];
   const rows = [...W, ...proj.filter(p=>!W.some(w=>w.week===p.week))];
   const idx = Object.fromEntries(rows.map((r,i)=>[r.week,i]));
   const fit = Object.fromEntries((P.trend_fit||[]).map(f=>[f.week,f.fit])), pj = Object.fromEntries(proj.map(x=>[x.week,x]));
-  const vo2 = [...P.vo2max_weeks, ...rows.slice(W.length).map(()=>null)];
+  const vo2 = [...P.vo2max_weeks.filter((v,i)=>keep[i]), ...rows.slice(W.length).map(()=>null)];
   mk("cVdot", {type:"line", data:{labels:rows.map(r=>r.label), datasets:[
     {label:"band", data:rows.map(r=>pj[r.week]?.hi??null), borderWidth:0, pointRadius:0, backgroundColor:alpha(css("--accent"),.14), fill:"+1"},
     {label:"band2", data:rows.map(r=>pj[r.week]?.lo??null), borderWidth:0, pointRadius:0},
@@ -1705,8 +1133,13 @@ function renderPerformance(){
   const cell = x => `<b>${x.time}</b><span class="r">${x.lo}–${x.hi}</span>`;
   $("#predTable").innerHTML = `<thead><tr><th>Afstand</th><th>Nu</th><th>+4 wk</th><th>+8 wk</th><th>+12 wk</th><th>Garmin</th></tr></thead><tbody>` +
     (P.predictions||[]).map(x=>`<tr><td><b>${x.label}</b>${x.penalty?`<span class="r">+${x.penalty}% duurcorrectie</span>`:""}</td><td>${cell(x.h0)}</td><td>${cell(x.h4)}</td><td>${cell(x.h8)}</td><td>${cell(x.h12)}</td><td>${x.garmin?`<b>${x.garmin}</b><span class="r">racevoorspeller</span>`:'<span class="muted">–</span>'}</td></tr>`).join("") + "</tbody>";
+  const best = {};
+  for (const r of sinceStart(D.activities)) for (const e of r.efforts||[])
+    if (!best[e.dist] || e.secs < best[e.dist].secs) best[e.dist] = {...e, date:r.date, name:r.name, id:r.id};
+  const bestList = Object.values(best).sort((a,b)=>a.dist-b.dist);
+  $("#bestCap").textContent = `Snelste stukken uit je runs sinds ${dayLabel(START).split(" · ")[0]}`;
   $("#best").innerHTML = `<thead><tr><th>Afstand</th><th>Tijd</th><th>Tempo</th><th>VDOT</th><th>Wanneer</th></tr></thead><tbody>` +
-    (P.best_efforts.map(b=>`<tr style="cursor:pointer" data-id="${b.id}"><td>${b.label}</td><td><b>${b.time}</b></td><td>${b.pace}/km</td><td>${fmt(b.vdot,1)} ${b.hard?"":'<span class="badge">submax</span>'}</td><td>wk ${isoWeek(b.date)}<span class="r">${esc(b.name)}</span></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Nog geen data.</td></tr>`) + "</tbody>";
+    (bestList.map(b=>`<tr style="cursor:pointer" data-id="${b.id}"><td>${b.label}</td><td><b>${b.time}</b></td><td>${b.pace}/km</td><td>${fmt(b.vdot,1)} ${b.hard?"":'<span class="badge">submax</span>'}</td><td>wk ${isoWeek(b.date)}<span class="r">${esc(b.name)}</span></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Nog geen data.</td></tr>`) + "</tbody>";
   $$("#best tr[data-id]").forEach(tr => tr.onclick = () => openRun(tr.dataset.id));
   const G = P.garmin;
   if (!D.garmin_linked) { $("#garminPhys").innerHTML = needGarmin("Lactaatdrempel, Endurance en Hill Score"); return; }
@@ -1720,8 +1153,8 @@ function renderPerformance(){
 
 // --------------------------------------------------------------------- training
 function renderTraining(){
-  renderBalance("#trBalance", false);
-  const T = D.training, W = T.weeks, st = T.status, last = W[W.length-1]||{};
+  renderBalance("#trBalance");
+  const T = D.training, W = weeksSince(T.weeks), st = T.status, last = W[W.length-1]||{};
   $("#trTiles").innerHTML = [
     tile("Trainingsstatus", st.training_status ? esc(prettify(st.training_status)) : "–", D.garmin_linked?(st.load_focus?esc(prettify(st.load_focus)):""):"koppel Garmin", "--accent"),
     tile("Acuut / chronisch", st.acwr ? fmt(st.acwr,2) : "–", "Garmin, 0,8–1,5 is gezond", "--orange"),
@@ -1732,30 +1165,31 @@ function renderTraining(){
     {type:"bar", label:"Km", data:W.map(w=>w.km), backgroundColor:alpha(css("--accent"),.85), borderRadius:6, maxBarThickness:34, order:2},
     {type:"line", label:"Langste run", data:W.map(w=>w.longest||null), borderColor:css("--blue"), pointRadius:3, tension:.3, order:1},
   ]}, options:opts({tooltipTitle:weekTip(W), y:{title:{display:true,text:"km"}}})});
-  const L = T.load, ld = L.map(x=>x.date);
+  const L = sinceStart(T.load), ld = L.map(x=>x.date);
   mk("cLoad", {data:{labels:ld, datasets:[
     {type:"bar", label:"Vorm (TSB)", data:L.map(x=>x.tsb), backgroundColor:L.map(x=>x.tsb<0?alpha(css("--orange"),.45):alpha(css("--green"),.45)), borderRadius:2},
     {type:"line", label:"Fitheid (CTL)", data:L.map(x=>x.ctl), borderColor:css("--blue"), borderWidth:2.5, pointRadius:0, tension:.35},
     {type:"line", label:"Vermoeidheid (ATL)", data:L.map(x=>x.atl), borderColor:css("--purple"), borderWidth:1.5, pointRadius:0, tension:.35},
   ]}, options:opts({fast:true, tooltipTitle:dayTip(ld), x:dayTicks(ld)})});
   const zk = zoneMode==="hr" ? "z7" : "pz7", ZW = W.filter(w=>w[zk]), nz = ZW.length ? ZW[0][zk].length : 7;
-  const nEasy = zoneMode==="hr" && nz===5 && D.zones.hr_active==="garmin" ? 3 : 2;
+  const nEasy = zoneMode==="hr" && nz===5 ? 3 : 2;
   mk("cZones", {type:"bar", data:{labels:ZW.map(w=>w.label), datasets:[...Array(nz).keys()].map(i=>({
     label:`Z${i+1}`, data:ZW.map(w=>w[zk][i]), backgroundColor:alpha(css(ZCOL[i]),.85), borderWidth:0}))},
     options:opts({tooltipTitle:weekTip(ZW), x:{stacked:true}, y:{stacked:true, max:100, ticks:{callback:v=>v+"%"}},
       extra:{plugins:{legend:{position:"top", align:"end", labels:{boxWidth:8, boxHeight:8, usePointStyle:true, padding:10}},
         tooltip:{callbacks:{title:weekTip(ZW), label:c=>`${c.dataset.label}: ${c.raw}%`, footer:it=>{ const w = ZW[it[0].dataIndex][zk]; return `Rustig (Z1–Z${nEasy}): ${w.slice(0,nEasy).reduce((a,b)=>a+(b||0),0)}%`; }}}}}})});
-  $("#zonesCap").textContent = zoneMode==="hr" ? `Hartslagzones (${D.zones.hr_active==="model"?"model":"Garmin"}, Z1–Z${nz}). Doel: ~80% rustig (${D.zones.easy_label}, onder ~${(D.zones.hr_zones_by?.[D.zones.hr_active]||D.zones.hr_zones)[nEasy]?.from ?? "–"} bpm)`
+  $("#zonesCap").textContent = zoneMode==="hr" ? `Garmin-hartslagzones (Z1–Z${nz}). Doel: ~80% rustig (${D.zones.easy_label}, onder ~${D.zones.hr_zones[nEasy]?.from ?? "–"} bpm)`
     : `Tempozones met de model-drempel (${D.zones.sources.model||"–"}/km), Z1–Z${nz}. Doel: ~80% in Z1–Z2`;
   $$("#zoneSeg button").forEach(b => { b.classList.toggle("on", b.dataset.z===zoneMode); b.onclick = () => { zoneMode = b.dataset.z; renderTraining(); }; });
-  if (T.te_runs.length){
+  const teRuns = sinceStart(T.te_runs), rpeRuns = sinceStart(T.rpe_runs);
+  if (teRuns.length){
     if (!$("#cTe")) $("#teWrap").innerHTML = '<canvas id="cTe"></canvas>';
-    mk("cTe", {type:"scatter", data:{datasets:[{label:"Runs", data:T.te_runs.map(r=>({x:r.a, y:r.an, n:r.name, d:r.date, l:r.label})),
+    mk("cTe", {type:"scatter", data:{datasets:[{label:"Runs", data:teRuns.map(r=>({x:r.a, y:r.an, n:r.name, d:r.date, l:r.label})),
       backgroundColor:alpha(css("--accent"),.7), pointRadius:7, pointHoverRadius:9}]},
       options:opts({legend:false, x:{min:0, max:5, title:{display:true,text:"Aeroob TE"}, grid:{color:css("--line")}}, y:{min:0, max:5, title:{display:true,text:"Anaeroob TE"}},
         extra:{interaction:{mode:"nearest", intersect:true}, plugins:{legend:{display:false}, tooltip:{callbacks:{title:safeTitle(i=>dayLabel(i[0].raw.d)), label:i=>`${i.raw.n}: ${i.raw.x} / ${i.raw.y} ${i.raw.l?"· "+prettify(i.raw.l):""}`}}}}})});
   } else { charts.cTe?.destroy(); delete charts.cTe; $("#teWrap").innerHTML = D.garmin_linked ? `<div class="empty">Nog geen Training Effect in deze periode.</div>` : needGarmin("Training Effect"); }
-  mk("cRpe", {type:"scatter", data:{datasets:[{label:"Runs", data:T.rpe_runs.map(r=>({x:r.load, y:r.rpe, n:r.name, d:r.date})), backgroundColor:alpha(css("--blue"),.65), pointRadius:6}]},
+  mk("cRpe", {type:"scatter", data:{datasets:[{label:"Runs", data:rpeRuns.map(r=>({x:r.load, y:r.rpe, n:r.name, d:r.date})), backgroundColor:alpha(css("--blue"),.65), pointRadius:6}]},
     options:opts({legend:false, x:{title:{display:true,text:"Belasting"}, grid:{color:css("--line")}}, y:{min:0, max:10, title:{display:true,text:"RPE"}},
       extra:{interaction:{mode:"nearest", intersect:true}, plugins:{legend:{display:false}, tooltip:{callbacks:{title:safeTitle(i=>dayLabel(i[0].raw.d)), label:i=>`${i.raw.n}: RPE ${i.raw.y}, belasting ${i.raw.x}`}}}}})});
   renderScenario();
@@ -1766,9 +1200,7 @@ function renderScenario(){
   $("#kmVal").textContent = `${$("#km").value} km/week`;
   $("#scBasis").textContent = `CTL ${fmt(S.ctl_now,1)} → ${fmt(S.ctl[S.ctl.length-1],1)}`;
   mk("cScen", {type:"line", data:{labels:S.ctl_weeks.map(c=>c.label), datasets:[{label:"Fitheid (CTL)", data:S.ctl_weeks.map(c=>c.ctl), borderColor:css("--teal"), backgroundColor:alpha(css("--teal"),.14), fill:true, tension:.35, pointRadius:0}]}, options:opts({legend:false})});
-  const g = D.goal;
-  $("#scTimes").innerHTML = (g && S.goal_time ? `<div style="background:color-mix(in srgb,var(--accent) 12%,var(--bg2))"><div class="muted" style="font-size:12px">Jouw doel (${fmt(g.distance_km, g.distance_km%1?1:0)} km)</div><div class="v tnum">${S.goal_time}</div></div>` : "") +
-    Object.entries(S.times||{}).map(([k,t])=>`<div><div class="muted" style="font-size:12px">${D.labels[k]}</div><div class="v tnum">${t}</div></div>`).join("");
+  $("#scTimes").innerHTML = Object.entries(S.times||{}).map(([k,t])=>`<div><div class="muted" style="font-size:12px">${D.labels[k]}</div><div class="v tnum">${t}</div></div>`).join("");
   $("#scNote").textContent = S.basis==="model" ? "Over 12 weken, via jouw persoonlijke verband tussen fitheid en prestatie."
     : `Over 12 weken, op basis van je trend. De omvang (en een lange duurloop van ±${S.long_est} km) telt mee in de duurcorrectie voor langere afstanden. Het effect van meer km op je VDOT zelf is nog niet uit je data te meten (nu ${S.n_pairs} weken, te weinig variatie in belasting).`;
 }
@@ -1824,101 +1256,26 @@ function renderRecovery(){
     options:opts({legend:false, tooltipTitle:safeTitle(i=>dayLabel(H[i[0].dataIndex].date)), y:{title:{display:true,text:"slagen"}}})});
 }
 
-// --------------------------------------------------------------------- techniek
-// Garmin-categorieën (percentielen van alle Garmin-lopers): paars >95%, blauw 70-95%, groen 30-70%, oranje 5-30%, rood <5%
-const RATING = [["Uitstekend","--purple","top 5%"],["Goed","--blue","70–95%"],["Gemiddeld","--green","30–70%"],["Onder gemiddeld","--orange","5–30%"],["Laag","--red","onderste 5%"]];
-const TECH_REF = {
-  cadence:{label:"Cadans", unit:"spm", dec:0, higher:true, edges:[185,174,163,151], tip:"Hogere cadans = kortere, lichtere passen en minder remmende landing. Stijgt vanzelf bij hoger tempo."},
-  gct:{label:"Grondcontacttijd", unit:"ms", dec:0, higher:false, edges:[218,249,278,309], tip:"Korter = meer veerkracht. Daalt bij hoger tempo; kracht- en sprongtraining helpen."},
-  vo:{label:"Verticale oscillatie", unit:"cm", dec:1, higher:false, edges:[6.4,8.2,9.8,11.6], tip:"Hoeveel je op en neer gaat per pas. Minder = minder energie verloren omhoog."},
-  vr:{label:"Verticale ratio", unit:"%", dec:1, higher:false, edges:[6.1,7.5,8.7,10.1], tip:"Oscillatie gedeeld door paslengte: de beste maat voor zuinig lopen, minder afhankelijk van tempo."},
-};
-function rate(key, v){
-  if (v==null) return null; const r = TECH_REF[key], e = r.edges;
-  const i = r.higher ? (v>e[0]?0:v>=e[1]?1:v>=e[2]?2:v>=e[3]?3:4) : (v<e[0]?0:v<e[1]?1:v<e[2]?2:v<e[3]?3:4);
-  return {i, name:RATING[i][0], col:RATING[i][1]};
-}
-function refBands(key){
-  const e = TECH_REF[key].edges, lims = TECH_REF[key].higher ? [999,...e,0] : [0,...e,999];
-  return {axis:"y", list:RATING.map((r,i)=>[lims[i], lims[i+1], alpha(css(r[1]),.08)])};
-}
-const rateBadge = (key, v) => { const r = rate(key, v); return r ? `<span class="badge" style="color:${css(r.col)};background:${alpha(css(r.col),.14)}">${r.name}</span>` : ""; };
-function renderTechnique(){
-  const T = D.technique, W = T.weeks, L = T.latest;
-  $("#focusCard").innerHTML = `<h3>Focuspunten</h3><p class="cap">De 1–2 punten met de meeste winst (Garmin-categorieën, mediaan laatste 4 weken). "Gelukt" vergelijkt je laatste run met runs in een vergelijkbaar tempo, omdat techniek met tempo verandert.</p>${focusHtml(T.focus, false)}`;
-  const vo = L.vert_osc!=null ? L.vert_osc/10 : null;
-  $("#techTiles").innerHTML = [
-    tile("Cadans", fmt(L.cadence,0)+"<small>spm</small>", rateBadge("cadence", L.cadence)+" goed: ≥ 174", "--teal", W.map(w=>w.cadence)),
-    tile("Grondcontact", L.gct!=null?fmt(L.gct,0)+"<small>ms</small>":"–", rateBadge("gct", L.gct)+" goed: < 249", "--orange", W.map(w=>w.gct)),
-    tile("Verticale oscillatie", vo!=null?fmt(vo,1)+"<small>cm</small>":"–", rateBadge("vo", vo)+" goed: < 8,2", "--blue", W.map(w=>w.vert_osc)),
-    tile("Verticale ratio", L.vert_ratio!=null?fmt(L.vert_ratio,1)+"<small>%</small>":"–", rateBadge("vr", L.vert_ratio)+" goed: < 7,5", "--pink", W.map(w=>w.vert_ratio)),
-    tile("Paslengte", L.stride!=null?fmt(L.stride,2)+"<small>m</small>":"–", "geen vaste norm", "--purple", W.map(w=>w.stride)),
-    tile("Loopvermogen", L.power!=null?fmt(L.power,0)+"<small>W</small>":"–", L.eff_power?`${fmt(L.eff_power,2)} m/min per W`:"", "--accent", W.map(w=>w.power)),
-  ].join("");
-  const cur = {cadence:L.cadence, gct:L.gct, vo:vo, vr:L.vert_ratio};
-  $("#techRef").innerHTML = `<thead><tr><th>Meting</th><th>Jij</th>${RATING.map(r=>`<th><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${css(r[1])};margin-right:5px"></span>${r[0]}<span class="r" style="text-transform:none;letter-spacing:0">${r[2]}</span></th>`).join("")}</tr></thead><tbody>` +
-    Object.entries(TECH_REF).map(([k,r])=>{
-      const e = r.edges, f = v => fmt(v, r.dec), ri = rate(k, cur[k])?.i;
-      const cells = r.higher ? [`> ${f(e[0])}`, `${f(e[1])}–${f(e[0])}`, `${f(e[2])}–${f(e[1])}`, `${f(e[3])}–${f(e[2])}`, `< ${f(e[3])}`]
-                             : [`< ${f(e[0])}`, `${f(e[0])}–${f(e[1])}`, `${f(e[1])}–${f(e[2])}`, `${f(e[2])}–${f(e[3])}`, `> ${f(e[3])}`];
-      return `<tr><td><b>${r.label}</b><span class="r" style="white-space:normal;max-width:260px">${esc(r.tip)}</span></td><td><b class="tnum">${cur[k]!=null?f(cur[k]):"–"}</b> <span class="r">${r.unit}</span></td>` +
-        cells.map((c,i)=>`<td class="tnum" style="${i===ri?`background:${alpha(css(RATING[i][1]),.16)};font-weight:700;border-radius:8px`:"color:var(--muted)"}">${c}</td>`).join("") + "</tr>";
-    }).join("") + "</tbody>";
-  const tt = weekTip(W);
-  mk("cCad", {type:"line", data:{labels:W.map(w=>w.label), datasets:[
-    {label:"Cadans (spm)", data:W.map(w=>w.cadence), borderColor:css("--teal"), pointRadius:3, tension:.3, spanGaps:true},
-    {label:"Paslengte (m)", data:W.map(w=>w.stride), borderColor:css("--purple"), pointRadius:3, tension:.3, spanGaps:true, yAxisID:"y1"},
-  ]}, options:opts({tooltipTitle:tt, y:{title:{display:true,text:"spm"}}, y1:{title:{display:true,text:"m"}}, bands:refBands("cadence")})});
-  mk("cVo", {type:"line", data:{labels:W.map(w=>w.label), datasets:[
-    {label:"Verticale oscillatie (cm)", data:W.map(w=>w.vert_osc!=null?+(w.vert_osc/10).toFixed(1):null), borderColor:css("--blue"), pointRadius:3, tension:.3, spanGaps:true},
-    {label:"Verticale ratio (%)", data:W.map(w=>w.vert_ratio), borderColor:css("--pink"), pointRadius:3, tension:.3, spanGaps:true, yAxisID:"y1"},
-  ]}, options:opts({tooltipTitle:tt, y:{title:{display:true,text:"cm"}}, y1:{title:{display:true,text:"%"}}, bands:refBands("vo")})});
-  mk("cGct", {data:{labels:W.map(w=>w.label), datasets:[
-    {type:"bar", label:"Grondcontact (ms)", data:W.map(w=>w.gct), backgroundColor:alpha(css("--orange"),.7), borderRadius:6, maxBarThickness:30},
-    {type:"line", label:"Grondcontact (%)", data:W.map(w=>w.gct_pct), borderColor:css("--red"), pointRadius:3, tension:.3, spanGaps:true, yAxisID:"y1"},
-  ]}, options:opts({tooltipTitle:tt, y:{title:{display:true,text:"ms"}, suggestedMin:200}, y1:{title:{display:true,text:"%"}}, bands:refBands("gct")})});
-  mk("cPow", {data:{labels:W.map(w=>w.label), datasets:[
-    {type:"bar", label:"Vermogen (W)", data:W.map(w=>w.power), backgroundColor:alpha(css("--accent"),.7), borderRadius:6, maxBarThickness:30},
-    {type:"line", label:"Efficiëntie (m/min per W)", data:W.map(w=>w.eff_power), borderColor:css("--green"), pointRadius:3, tension:.3, spanGaps:true, yAxisID:"y1"},
-  ]}, options:opts({tooltipTitle:tt, y:{title:{display:true,text:"W"}, suggestedMin:250}, y1:{title:{display:true,text:"m/min/W"}}})});
-  $("#hrRef").textContent = T.hr_ref;
-  mk("cPace", {data:{labels:W.map(w=>w.label), datasets:[
-    {type:"line", label:`Tempo bij HR ${T.hr_ref}`, data:T.pace_ref.map(p=>p.pace), borderColor:css("--green"), backgroundColor:css("--green"), borderWidth:2.5, pointRadius:4, tension:.3, spanGaps:true},
-    {type:"bar", label:"Ontkoppeling %", data:W.map(w=>w.decoupling), backgroundColor:alpha(css("--orange"),.45), borderRadius:4, yAxisID:"y1", maxBarThickness:28},
-  ]}, options:opts({tooltipTitle:tt, y:{reverse:true, ticks:{callback:v=>mmss(v)}, title:{display:true,text:"min/km"}}, y1:{title:{display:true,text:"%"}, min:0},
-    extra:{plugins:{tooltip:{callbacks:{title:tt, label:c=>c.dataset.yAxisID==="y1"?`Ontkoppeling: ${c.raw}%`:`Tempo: ${mmss(c.raw)}/km`}}}}})});
-}
-
 // --------------------------------------------------------------------- zones
 let pzSrc = store.get("pz_src", "model");  // standaard de tempozones van het model
 const ZCOL = ["--faint","--blue","--green","--orange","--red","--pink","--purple"];
+// Tijd per zone vanaf de startdatum: optellen over de runs (seconden per zone)
+function zoneTime(key){
+  const tot = [];
+  for (const r of sinceStart(D.zones.zone_runs)) (r[key]||[]).forEach((s,i) => tot[i] = (tot[i]||0) + (s||0));
+  const all = tot.reduce((a,b)=>a+(b||0),0);
+  return all ? tot.map(s => ({min: Math.round((s||0)/60), pct: Math.round((s||0)/all*100)})) : null;
+}
 function renderZones(){
-  const Z = D.zones, S = Z.sources, ss = Z.sources_s;
+  const Z = D.zones, S = Z.sources, ss = Z.sources_s, H = weeksSince(Z.history);
   $("#zTiles").innerHTML = [
-    tile("Garmin lactaatdrempel", S.garmin?S.garmin+"<small>/km</small>":"–", Z.garmin_lt_hr?`bij ${Z.garmin_lt_hr} bpm · automatisch bijgewerkt`:(D.garmin_linked?"":"koppel Garmin"), "--purple", Z.history.map(h=>h.garmin)),
-    tile("Model (VDOT)", S.model?S.model+"<small>/km</small>":"–", Z.vdot_now?`VDOT ${fmt(Z.vdot_now,1)} · elke week bijgewerkt`:"", "--accent", Z.history.map(h=>h.model)),
+    tile("Garmin lactaatdrempel", S.garmin?S.garmin+"<small>/km</small>":"–", Z.garmin_lt_hr?`bij ${Z.garmin_lt_hr} bpm · automatisch bijgewerkt`:(D.garmin_linked?"":"koppel Garmin"), "--purple", H.map(h=>h.garmin)),
+    tile("Model (VDOT)", S.model?S.model+"<small>/km</small>":"–", Z.vdot_now?`VDOT ${fmt(Z.vdot_now,1)} · elke week bijgewerkt`:"", "--accent", H.map(h=>h.model)),
   ].join("");
   const diff = ss.model && ss.garmin ? ss.model - ss.garmin : null;
   $("#zNote").innerHTML = diff!=null && Math.abs(diff) >= 10 ? `<div class="banner laag"><span class="badge orange">Let op</span><span class="muted">
     Garmin schat je drempeltempo op ${S.garmin}/km, ${Math.abs(diff)} s/km ${diff>0?"sneller":"langzamer"} dan wat je (bijna) maximale inspanningen laten zien (${S.model}/km).
-    Met de Garmin-drempel lijken je runs ${diff>0?"rustiger":"zwaarder"} dan met het model. Een 5 km- of 10 km-wedstrijd op volle kracht geeft uitsluitsel. Tot die tijd is je hartslag de betrouwbaarste maat voor intensiteit.</span></div>` : "";
-  const GW = Z.garmin_watch;
-  $("#watchZones").innerHTML = !GW || !D.garmin_linked ? "" : `<div class="banner ${GW.in_sync?"":"laag"}">
-    <span class="badge ${GW.in_sync?"green":"orange"}">${GW.in_sync?"Horloge = model":"Horloge wijkt af"}</span>
-    <span class="muted">${Object.entries(GW.sports||{}).map(([sp,fl])=>`${{DEFAULT:"Standaard",RUNNING:"Hardlopen",CYCLING:"Fietsen",SWIMMING:"Zwemmen"}[sp]||sp}: ${fl.slice(1).map((f,i)=>`Z${i+2} ≥ ${f}`).join(", ")}`).join(" · ")}. Model: ${GW.model.slice(1).map((f,i)=>`Z${i+2} ≥ ${f}`).join(", ")}.</span>
-    ${GW.in_sync?"":`<button class="btn primary" id="zonesToWatch">Zet model-zones op mijn Garmin</button>`}
-    ${GW.backup?`<button class="btn" id="zonesRestore">Herstel originele Garmin-zones</button>`:""}<span class="muted" id="zonesMsg"></span></div>`;
-  $("#zonesToWatch") && ($("#zonesToWatch").onclick = async () => {
-    if (!confirm("De hartslagzones voor álle sporten in je Garmin-account vervangen door de model-zones? Je originele zones worden eerst bewaard, zodat je ze kunt terugzetten.")) return;
-    $("#zonesMsg").textContent = "Bezig…";
-    try { await api("/api/garmin_zones", {}); await load(); } catch(e){ $("#zonesMsg").textContent = e.message; }
-  });
-  $("#zonesRestore") && ($("#zonesRestore").onclick = async () => {
-    if (!confirm("Je originele Garmin-hartslagzones (alle sporten) terugzetten?")) return;
-    $("#zonesMsg").textContent = "Bezig…";
-    try { await api("/api/garmin_zones", {restore:true}); await load(); } catch(e){ $("#zonesMsg").textContent = e.message; }
-  });
-  const H = Z.history;
+    Een 5 km- of 10 km-wedstrijd op volle kracht geeft uitsluitsel. Tot die tijd is je hartslag de betrouwbaarste maat voor intensiteit.</span></div>` : "";
   mk("cThr", {type:"line", data:{labels:H.map(h=>h.label), datasets:[
     {label:"Garmin", data:H.map(h=>h.garmin), borderColor:css("--purple"), backgroundColor:css("--purple"), pointRadius:4, tension:.3, spanGaps:true},
     {label:"Model", data:H.map(h=>h.model), borderColor:css("--accent"), backgroundColor:css("--accent"), borderWidth:2.5, pointRadius:3, tension:.3, spanGaps:true},
@@ -1931,24 +1288,15 @@ function renderZones(){
     Object.keys(dn).map(k=>`<tr><td><b>${k}</b><span class="r">${esc(dn[k].name)}</span></td><td><b class="tnum">${rng(dn[k])}</b><span class="r">/km</span></td><td class="tnum">${rng(d12[k])}<span class="r">/km</span></td><td style="white-space:normal;color:var(--muted);font-size:12.5px">${esc(dn[k].doel)}</td></tr>`).join("") + "</tbody>" : "";
   $$("#pzSeg button").forEach(b => { b.classList.toggle("on", b.dataset.s===pzSrc); b.onclick = () => { pzSrc = b.dataset.s; store.set("pz_src", pzSrc); renderZones(); }; });
   const rows = Z.pace_zones[pzSrc] || [];
-  $("#pzCap").textContent = `Op basis van drempeltempo ${S[pzSrc]||"–"}/km (${{garmin:"Garmin lactaatdrempel",model:"jouw VDOT"}[pzSrc]}). Zonegrenzen als % van je drempelsnelheid.`;
-  const tp = Z.time_pace?.[pzSrc], th = Z.time_hr, tcell = t => t ? `<td class="tnum"><b>${t.pct}%</b><span class="r">${Math.floor(t.min/60)}:${String(t.min%60).padStart(2,"0")} u</span></td>` : `<td class="muted">–</td>`;
+  const tp = zoneTime(pzSrc), th = zoneTime("hr"), tcell = t => t ? `<td class="tnum"><b>${t.pct}%</b><span class="r">${Math.floor(t.min/60)}:${String(t.min%60).padStart(2,"0")} u</span></td>` : `<td class="muted">–</td>`;
+  $("#pzCap").textContent = `Op basis van drempeltempo ${S[pzSrc]||"–"}/km (${{garmin:"Garmin lactaatdrempel",model:"jouw VDOT"}[pzSrc]}). Zonegrenzen als % van je drempelsnelheid. Jouw tijd = aandeel van je looptijd sinds de startdatum (stilstaan telt niet mee).`;
   $("#pzTable").innerHTML = rows.length ? `<thead><tr><th>Zone</th><th>Tempo</th><th>% drempel</th><th>Jouw tijd</th></tr></thead><tbody>` + rows.map((r,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${css(ZCOL[i]||"--faint")};margin-right:8px"></span><b>Z${i+1}</b><span class="r" style="margin-left:18px">${esc(r.name)}</span></td>
     <td class="tnum"><b>${r.slow&&r.fast?`${r.slow} – ${r.fast}`:r.fast?`langzamer dan ${r.fast}`:`sneller dan ${r.slow}`}</b><span class="r">/km</span></td><td class="tnum muted">${r.hi_pct?`${fmt(r.lo_pct,r.lo_pct%1?1:0)}–${fmt(r.hi_pct,r.hi_pct%1?1:0)}%`:`> ${fmt(r.lo_pct,r.lo_pct%1?1:0)}%`}</td>${tcell(tp?.[i])}</tr>`).join("") + "</tbody>" : `<tr><td class="muted">Geen data voor deze bron.</td></tr>`;
-  $("#pzCap").textContent += ` Jouw tijd = aandeel van je looptijd in de gekozen periode, berekend uit het tempo per seconde met deze drempel (stilstaan telt niet mee).`;
-  const hzSrc = Z.hr_active, hzRows = Z.hr_zones_by?.[hzSrc] || Z.hr_zones;
-  $$("#hzSeg button").forEach(b => { b.classList.toggle("on", b.dataset.s===hzSrc); b.disabled = !Z.hr_zones_by?.[b.dataset.s];
-    b.onclick = async () => { if (b.dataset.s===hzSrc) return;
-      if (STATIC) { store.set("hr_zones", b.dataset.s); await load(); return; }  // online: direct wisselen, per apparaat
-      await api("/api/settings", {hr_zones:b.dataset.s}); await load(); }; });
-  $("#hzCap").textContent = hzSrc==="model"
-    ? `Berekend uit je VDOT (${fmt(Z.vdot_now,1)}): Daniels-intensiteiten omgezet naar hartslag via je hartslagreserve (rust ${Z.rest_hr}, max ${Z.max_hr} uit Garmin). Schuift mee met je conditie. Deze zones gebruikt het hele dashboard.`
-    : Z.hr_source==="garmin"
-    ? `Uit Garmin Connect (methode: ${Z.hr_method==="HR_MAX"?"% van max hartslag":Z.hr_method==="LACTATE_THRESHOLD"?"% van drempelhartslag":Z.hr_method==="HRR"?"% van hartslagreserve":Z.hr_method}): max ${Z.max_hr}, rust ${Z.rest_hr}, drempel ${Z.lthr??"–"}. Jouw tijd berekend uit je hartslag per seconde.`
+  $("#hzCap").textContent = Z.hr_source==="garmin"
+    ? `Uit Garmin Connect (methode: ${Z.hr_method==="HR_MAX"?"% van max hartslag":Z.hr_method==="LACTATE_THRESHOLD"?"% van drempelhartslag":Z.hr_method==="HRR"?"% van hartslagreserve":Z.hr_method}): max ${Z.max_hr}, rust ${Z.rest_hr}, drempel ${Z.lthr??"–"}. Deze zones gebruikt het hele dashboard. Pas je max hartslag aan in Garmin Connect; na de volgende sync schuiven de zones mee.`
     : `Max ${Z.max_hr??"–"}, drempel ${Z.lthr??"–"} (Garmin-zones nog niet opgehaald: klik Synchroniseren).`;
-  if (hzSrc==="garmin") $("#hzCap").textContent += " Deze zones gebruikt het hele dashboard.";
   const mx = Z.max_hr || 200, mn = 100;
-  $("#hzTable").innerHTML = `<thead><tr><th>Zone</th><th>Hartslag</th><th style="width:34%"></th><th>Jouw tijd</th></tr></thead><tbody>` + hzRows.map((z,i)=>{
+  $("#hzTable").innerHTML = `<thead><tr><th>Zone</th><th>Hartslag</th><th style="width:34%"></th><th>Jouw tijd</th></tr></thead><tbody>` + Z.hr_zones.map((z,i)=>{
     const lo = Math.max(z.from ?? mn, mn), l = (lo-mn)/(mx-mn)*100, w = (z.to-lo)/(mx-mn)*100;
     return `<tr><td><b>Z${i+1}</b><span class="r">${esc(z.name)}</span></td><td class="tnum"><b>${z.from?`${z.from}–${z.to}`:`≤ ${z.to}`}</b><span class="r">bpm${z.pct?` · ${z.pct} van max`:""}</span></td>
       <td><div style="position:relative;height:8px;border-radius:9px;background:var(--chip)"><div style="position:absolute;left:${l}%;width:${Math.max(w,2)}%;height:100%;border-radius:9px;background:${css(ZCOL[i]||"--faint")}"></div></div></td>${tcell(th?.[i])}</tr>`;
@@ -1959,7 +1307,7 @@ function renderZones(){
 function actRow(r){
   const d = new Date(r.date+"T12:00:00");
   return `<div class="act" data-id="${r.id}"><div class="d"><b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]} · wk ${isoWeek(r.date)}</span></div>
-    <div class="n">${esc(r.name)} ${r.race?'<span class="badge orange">wedstrijd</span>':""}${r.te_label?` <span class="badge blue">${esc(prettify(r.te_label))}</span>`:""}<small>${(r.intervals||[]).join(" · ")||(r.vdot_race?`VDOT ${fmt(r.vdot_race,1)} ◆`:r.analysis?.efficiency?`efficiëntie ${r.analysis.efficiency.pct>=0?"+":""}${fmt(r.analysis.efficiency.pct,1)}%`:"")}</small></div>
+    <div class="n">${esc(r.name)} ${r.race?'<span class="badge orange">wedstrijd</span>':""}${r.te_label?` <span class="badge blue">${esc(prettify(r.te_label))}</span>`:""}<small>${r.analysis?.coach?`Coach: ${esc(r.analysis.coach.title||"")} · `:""}${(r.intervals||[]).join(" · ")||(r.vdot_race?`VDOT ${fmt(r.vdot_race,1)} ◆`:r.analysis?.efficiency?`efficiëntie ${r.analysis.efficiency.pct>=0?"+":""}${fmt(r.analysis.efficiency.pct,1)}%`:"")}</small></div>
     <div class="m"><b class="tnum">${fmt(r.km,2)}</b><span>km</span></div><div class="m"><b class="tnum">${mmss(r.pace_s_km)}</b><span>/km</span></div>
     <div class="m x"><b class="tnum">${r.avg_hr??"–"}</b><span>bpm</span></div><div class="m x"><b class="tnum">${r.load??"–"}</b><span>belasting</span></div></div>`;
 }
@@ -1977,14 +1325,15 @@ async function openRun(id){
   $("#dBody").innerHTML = `<div class="skeleton"></div>`; $("#drawer").classList.add("on"); $("#drawerBg").classList.add("on");
   let det; try { det = await api(`/api/run?id=${encodeURIComponent(id)}`); } catch(e){ $("#dBody").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; return; }
   const kv = (k,v) => v==null||v==="–" ? "" : `<div><div class="k">${k}</div><div class="v tnum">${v}</div></div>`;
-  $("#dBody").innerHTML = (r.analysis ? `<div class="card"><h3>Analyse</h3><p class="cap">Wat er gebeurde, waarom, en wat je volgende keer anders kunt doen</p>${sessionBlock(r.analysis, true)}</div>` : "") + `<div class="card"><div class="kv">
+  $("#dBody").innerHTML = (r.analysis?.coach ? `<div class="card"><h3>Coach-doel: ${esc(r.analysis.coach.title||"")}</h3><p class="cap">${esc(r.analysis.coach.desc||"")}</p>${coachTable(r.analysis.coach)}</div>` : "")
+    + (r.analysis ? `<div class="card"><h3>Analyse</h3><p class="cap">Wat er gebeurde, waarom, en wat je volgende keer anders kunt doen</p>${sessionBlock(r.analysis, true)}</div>` : "") + `<div class="card"><div class="kv">
       ${kv("Afstand", fmt(r.km,2)+" km")}${kv("Tijd", hms(r.minutes*60))}${kv("Tempo", mmss(r.pace_s_km)+"/km")}${kv("GAP", r.gap_s_km?mmss(r.gap_s_km)+"/km":null)}
-      ${kv("Hartslag", r.avg_hr?`${r.avg_hr} / ${r.max_hr??"–"}`:null)}${kv("Vermogen", r.power?`${r.power} W (NP ${r.np??"–"})`:null)}${kv("Cadans", r.cadence?fmt(r.cadence,0)+" spm":null)}
+      ${kv("Hartslag", r.avg_hr?`${r.avg_hr} / ${r.max_hr??"–"}`:null)}
       ${kv("Belasting", r.load)}${kv("TRIMP", r.trimp)}${kv("RPE / gevoel", r.rpe?`${r.rpe} / ${r.feel??"–"}`:null)}
       ${kv("Training Effect", r.te_aerobic!=null?`${fmt(r.te_aerobic,1)} / ${fmt(r.te_anaerobic,1)}`:null)}${kv("HR-herstel 60 s", r.hrr60?r.hrr60+" slagen":null)}
       ${kv("VDOT", r.vdot_race?fmt(r.vdot_race,1)+" ◆":null)}${kv("Efficiëntie", r.analysis?.efficiency?`${r.analysis.efficiency.pct>=0?"+":""}${fmt(r.analysis.efficiency.pct,1)}% <span class="muted" style="font-size:12px">t.o.v. je rustige runs</span>`:null)}${kv("Ontkoppeling", r.decoupling!=null?r.decoupling+"%":null)}${kv("Calorieën", r.calories)}${kv("Stamina einde", r.stamina_end!=null?r.stamina_end+"%":null)}
     </div>${r.intervals?.length?`<p class="cap" style="margin:12px 0 0">Intervallen: ${r.intervals.map(esc).join(" · ")}</p>`:""}</div>
-    <div class="card"><div class="row between"><h3>Verloop</h3><div class="seg" id="dSeg"><button data-k="pace" class="on">Tempo</button><button data-k="hr">Hartslag</button><button data-k="cadence">Cadans</button><button data-k="watts">Vermogen</button></div></div><div class="chart" style="height:240px"><canvas id="cRun"></canvas></div></div>
+    <div class="card"><div class="row between"><h3>Verloop</h3><div class="seg" id="dSeg"><button data-k="pace" class="on">Tempo</button><button data-k="hr">Hartslag</button></div></div><div class="chart" style="height:240px"><canvas id="cRun"></canvas></div></div>
     <div class="grid g2"><div class="card"><h3>Splits per km</h3><div class="tablewrap"><table>${splitsTable(det.splits)}</table></div></div>
     ${!r.efforts.some(e=>e.hard) ? "" : `<div class="card"><h3>Beste stukken</h3><div class="tablewrap"><table><thead><tr><th>Afstand</th><th>Tijd</th><th>VDOT</th></tr></thead><tbody>${r.efforts.map(e=>`<tr><td>${e.label}</td><td><b>${e.time}</b></td><td>${fmt(e.vdot,1)} ${e.hard?"◆":'<span class="badge">submax</span>'}</td></tr>`).join("")||'<tr><td colspan="3" class="muted">–</td></tr>'}</tbody></table></div></div>`}</div>`;
   const draw = k => {
@@ -2001,9 +1350,9 @@ async function openRun(id){
 function splitsTable(S){
   if (!S.length) return '<tbody><tr><td class="muted">Geen splits.</td></tr></tbody>';
   const best = Math.min(...S.map(s=>s.time)), worst = Math.max(...S.map(s=>s.time));
-  return `<thead><tr><th>Km</th><th>Tijd</th><th></th><th>HR</th><th>Cadans</th><th>W</th></tr></thead><tbody>` + S.map(s=>{
+  return `<thead><tr><th>Km</th><th>Tijd</th><th></th><th>HR</th></tr></thead><tbody>` + S.map(s=>{
     const w = worst>best ? 30 + 70*(worst - s.time)/(worst-best) : 100;
-    return `<tr><td>${s.km}</td><td><b>${mmss(s.time)}</b></td><td style="width:30%"><div style="height:6px;border-radius:9px;background:var(--chip)"><div style="height:100%;width:${w}%;border-radius:9px;background:${s.time===best?css("--green"):css("--accent")}"></div></div></td><td>${s.hr??"–"}</td><td>${s.cadence??"–"}</td><td>${s.watts??"–"}</td></tr>`;
+    return `<tr><td>${s.km}</td><td><b>${mmss(s.time)}</b></td><td style="width:30%"><div style="height:6px;border-radius:9px;background:var(--chip)"><div style="height:100%;width:${w}%;border-radius:9px;background:${s.time===best?css("--green"):css("--accent")}"></div></div></td><td>${s.hr??"–"}</td></tr>`;
   }).join("") + "</tbody>";
 }
 function closeDrawer(){ $("#drawer").classList.remove("on"); $("#drawerBg").classList.remove("on"); }
@@ -2020,15 +1369,12 @@ function showTab(t){
   $$(".view").forEach(v => v.classList.toggle("on", v.dataset.view===t));
   store.set("tab", t);
   Object.values(charts).forEach(c => c.resize());
-  if (RT.map) setTimeout(() => RT.map.invalidateSize(), 60);
   window.scrollTo({top:0});
 }
-const TAB_SHORT = {plan:"Plan", prestaties:"Prestatie", kracht:"Kracht", activiteiten:"Runs"};
+const TAB_SHORT = {prestaties:"Prestatie", kracht:"Kracht", activiteiten:"Runs"};
 $("#tabs").innerHTML = Object.keys(TAB_NAMES).map(t=>`<button class="tab" data-t="${t}">${svgI(ICONS[t])}<span class="${TAB_SHORT[t]?"full":""}">${TAB_NAMES[t]}</span>${TAB_SHORT[t]?`<span class="short">${TAB_SHORT[t]}</span>`:""}</button>`).join("");
 $$(".tab").forEach(b => b.onclick = () => showTab(b.dataset.t));
 $("#q").oninput = () => D && renderActivities();
-$("#period").value = store.get("period", "12");
-$("#period").onchange = () => { store.set("period", $("#period").value); load(); };
 $("#km").oninput = () => { $("#kmVal").textContent = `${$("#km").value} km/week`; clearTimeout(kmTimer); kmTimer = setTimeout(load, 350); };
 const theme = store.get("theme", ""); if (theme) document.documentElement.dataset.theme = theme;
 $("#theme").onclick = () => {
@@ -2043,10 +1389,10 @@ $("#sync").onclick = async () => {
 async function load(){
   try {
     const km = $("#km").dataset.init ? `&km=${$("#km").value}` : "";
-    D = await api(`/api/dashboard?weeks=${$("#period").value}${km}`); render();
+    D = await api(`/api/dashboard?x=1${km}`); render();
   } catch(e){ $("#banner").innerHTML = `<div class="banner err"><b>Kan gegevens niet laden.</b> ${esc(e.message)}</div>`; $("#sub").textContent = "Fout"; }
 }
-showTab(store.get("tab", "overzicht"));
+showTab(TAB_NAMES[store.get("tab", "")] ? store.get("tab") : "overzicht");
 if (STATIC){
   $("#cloudCfg").style.display = ""; $("#cloudCfg").onclick = () => openCloudCfg();
   unlock().then(load);

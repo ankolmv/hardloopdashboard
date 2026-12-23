@@ -2,10 +2,10 @@
 
 Stappen in de workflow:
   python cloud.py restore             # versleutelde cache (state.enc) terugzetten + secrets -> .env / Garmin-token
-  python cloud.py action <naam> <json> # optioneel: actie vanaf de website (doel, Garmin-push, zones, instellingen)
+  python cloud.py action <naam> <json> # optioneel: actie vanaf de website (instellingen, zoals Kracht & yoga)
   python cloud.py sync                # intervals.icu + Garmin ophalen
   python cloud.py build site          # statische site met versleutelde data (+ of er iets veranderd is)
-  python cloud.py notify              # meldingen via ntfy (ochtend, nieuwe run, terugblik, storingen)
+  python cloud.py notify              # meldingen via ntfy (nieuwe run, terugblik, storingen)
   python cloud.py save                # cache versleuteld opslaan in state.enc
 
 Versleuteling: AES-256-GCM. Site-data met een sleutel uit DASHBOARD_PASSWORD (PBKDF2-SHA256),
@@ -32,7 +32,6 @@ STATE_FILE = os.path.join(HERE, "state", "state.enc")
 STATE_ITEMS = ["data", ".garmin_tokens", "goal.json", "settings.json"]
 PBKDF2_ITER = 200_000
 KM_STEPS = range(0, 101, 5)
-PERIODS = (8, 12, 26, 52)
 
 
 # --------------------------------------------------------------------------- crypto
@@ -100,8 +99,7 @@ def save():
 def action(name, args_json):
     import app
     args = json.loads(args_json or "{}")
-    fn = {"goal": app.save_goal, "settings": app.save_settings, "push_workout": app.push_workout,
-          "unpush_workout": app.unpush_workout, "save_workout": app.save_workout, "garmin_zones": app.set_garmin_zones}.get(name)
+    fn = {"settings": app.save_settings}.get(name)
     if name in ("", "sync"):
         return
     if name == "fail_test":  # om de melding bij een mislukte run te testen
@@ -134,27 +132,22 @@ def build(out):
         with open(os.path.join(ddir, name), "wb") as f:
             f.write(_encrypt(key, raw))
 
-    base = None
     fingerprint = hashlib.sha256()
-    for weeks in PERIODS:
-        # Beide zonebronnen vooraf bouwen: wisselen Model/Garmin gebeurt dan direct in de browser
-        for src in ("model", "garmin"):
-            p = app.build_payload(weeks, hr_zones=src)
-            put(f"dash-{weeks}-{src}.enc", p)
-            base = base or p
-            fingerprint.update(json.dumps({**p, "meta": {**p["meta"], "synced_at": None}}, sort_keys=True, default=str).encode())
-        put(f"dash-{weeks}.enc", app.build_payload(weeks))  # volgens opgeslagen instelling
+    # Eén payload met een jaar historie: de browser filtert zelf vanaf de gekozen startdatum
+    base = app.build_payload()
+    put("dash.enc", base)
+    fingerprint.update(json.dumps({**base, "meta": {**base["meta"], "synced_at": None}}, sort_keys=True, default=str).encode())
     # Scenario-schuif: alleen de scenario-sectie verschilt per km/week
-    put("scenarios.enc", {km: app.build_payload(12, km)["training"]["scenario"] for km in KM_STEPS})
+    put("scenarios.enc", {km: app.build_payload(km)["training"]["scenario"] for km in KM_STEPS})
     # Streams/splits per run voor het detailpaneel (laatste 120 dagen)
     cutoff = (dt.date.today() - dt.timedelta(days=120)).isoformat()
     put("runs.enc", {a["id"]: M.run_detail(a["id"]) for a in base["activities"] if a["date"] >= cutoff})
     # GitHub-token voor de knoppen: versleuteld met het dashboardwachtwoord, zodat elk apparaat
     # na het inloggen automatisch acties kan starten (alleen 'Actions'-rechten op deze repository)
-    put("cfg.enc", {"actions_token": os.environ.get("ACTIONS_TOKEN") or None, "ors_key": os.environ.get("ORS_KEY") or None})
+    put("cfg.enc", {"actions_token": os.environ.get("ACTIONS_TOKEN") or None})
 
     meta = {"build": build_id, "built_at": dt.datetime.now().isoformat(timespec="seconds"), "salt": base64.b64encode(salt).decode(),
-            "iterations": PBKDF2_ITER, "periods": PERIODS, "km_steps": list(KM_STEPS),
+            "iterations": PBKDF2_ITER, "km_steps": list(KM_STEPS),
             "repo": os.environ.get("GITHUB_REPOSITORY", ""), "workflow": "dashboard.yml"}
     for path in (os.path.join(ddir, "meta.json"), os.path.join(out, "data", "meta.json")):  # root = terugval
         with open(path, "w", encoding="utf-8") as f:
@@ -178,7 +171,7 @@ def build(out):
 
     # Alleen opnieuw publiceren als er iets veranderd is (data, pagina, sleutels), of minstens elk uur
     fingerprint.update(html.encode())
-    fingerprint.update(json.dumps([os.environ.get("ACTIONS_TOKEN"), os.environ.get("ORS_KEY")]).encode())
+    fingerprint.update(json.dumps([os.environ.get("ACTIONS_TOKEN")]).encode())
     digest, now = fingerprint.hexdigest(), dt.datetime.now()
     last_path = os.path.join(paths.DATA, "site_deploy.json")
     try:
